@@ -55,7 +55,21 @@ writerowner.install(SessionLocal)
 _docs_kwargs = (
     {"docs_url": None, "redoc_url": None, "openapi_url": None} if app_config.IS_AWS else {}
 )
-app = FastAPI(title="Life Plan Tracker", version="0.1.0", **_docs_kwargs)
+
+
+def _app_version() -> str:
+    """First line of the repo's VERSION file, if it's present (it is not copied into the image)."""
+    from pathlib import Path
+
+    try:
+        return (
+            (Path(__file__).resolve().parents[2] / "VERSION").read_text().split("\n", 1)[0].strip()
+        )
+    except (OSError, IndexError):
+        return "unknown"
+
+
+app = FastAPI(title="Life Plan Tracker", version=_app_version(), **_docs_kwargs)
 
 
 @app.exception_handler(writerowner.OwnerFencedError)
@@ -91,6 +105,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def refuse_null_bytes(request, call_next):
+    """A null byte in the path made file lookups raise (HTTP 500, seen live 2026-12-27). Refuse it."""
+    if "\x00" in request.url.path or "%00" in request.scope.get("raw_path", b"").decode("latin-1"):
+        from starlette.responses import PlainTextResponse
+
+        return PlainTextResponse("Not found", status_code=404)
+    return await call_next(request)
 
 
 @app.middleware("http")

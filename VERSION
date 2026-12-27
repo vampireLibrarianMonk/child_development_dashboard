@@ -1,4 +1,4 @@
-0.7.1
+0.8.0
 
 # Life Plan Tracker Version Ledger
 
@@ -17,9 +17,54 @@
 
 ## Current Semantic Version Decision
 
-**Current version:** `0.7.1`
+**Current version:** `0.8.0` (2026-12-27, PRs #17 to #73 plus this release PR)
 
-**Basis:** `0.7.1` makes the existing Gallery large-video path resilient on
+**Basis:** `0.8.0` turns the single-region app into a **two-region deployment that fails over without
+losing confirmed writes**, adds the **Manager's screen** for user administration, and closes a long security
+and operations pass. Every data-model change is additive (new nullable or defaulted columns, added by the
+idempotent boot migration) and **no API route was removed or renamed**, so existing profiles, data and API
+clients keep working. That is **MINOR** under this pre-1.0 ledger.
+
+Highlights in `0.8.0` (since `0.7.1`):
+
+- **Two regions, one writer.** us-west-2 became a read-only standby that follows east's replica (#25). A
+  **write fence** stops an old container writing after a new one starts (#29), and a **writer owner record**
+  in S3 says which region may write, so a returning east boots as a follower instead of causing a split
+  brain (#35 to #38). Promote, fail-back and abort are scripted in `deploy/failover_control.sh` and drilled in
+  production; no confirmed write was lost on the current design (`deploy/failover/TESTING.md`).
+- **Deletes and logouts across regions.** Upload deletes replicate east→west and, at fail-back, west's
+  deletes are applied to east (#57 to #61). A logout on the standby is recorded in S3 and honoured by both
+  regions (#40).
+- **Manager's screen** (#72): admins list, add, edit, disable, enable, re-invite and delete accounts at
+  `/users`. Nobody sets or sees a password; new users get a one-time link. New column `users.disabled`.
+- **Printable development evidence** (#19): an opt-in photo and video appendix on a Child Development stage
+  sheet, with SHA-256 de-duplication of uploads. New columns on `profile_media` and `media_objective_link`.
+- **Upload fixes:** an abandoned upload no longer blocks a retry (#50); the CSP allows S3 multipart PUTs (#18).
+- **Security:**
+  - WAF logging in both regions with credentials redacted (#62), after finding 136 stored session tokens;
+  - the JWT secret rotated (#63);
+  - WAF body rules scoped to the upload routes (#65);
+  - admin-only user delete (#54);
+  - SNS signature checks before any fetch (#41);
+  - a null-byte 500 fixed (this release).
+- **Dependencies:** Litestream 0.5.18 → 0.5.21 (three CVE rounds), react-router-dom 7.18.4 → 7.18.7. A
+  reviewed pip-audit exception for Pillow GHSA-rr9w-vmjp-9cg9: no fix exists, and `ImageMath` is unused.
+- **Tooling:** a pre-push gate that runs the CI checks locally (#69); `TOOLS.md`; upload, delete and failover
+  drills; the test-data cleanup script rewritten to take 9 s (#71).
+- **Verification:** 323 backend tests; 12 Playwright specs; the four CI checks and GitGuardian green on
+  `master`; the Manager's screen tested live (42 API checks, 8 UI tests, west read-only); an exposure audit
+  (`deploy/SECURITY_REVIEW.md` §16).
+
+**Known open items at release** (owner decisions, none blocking): setup tokens stored in the WAF logs (A15),
+one real invitation email to prove the send path (A16), personal details in the public repository (A17), MFA
+and key rotation for the operator account (A18). See `next_steps/02_backlog.md`.
+
+**SemVer classification (`0.8.0`):** `MINOR`: new capability (multi-region failover, user administration,
+evidence printing), additive schema, no removed or renamed routes.
+
+---
+
+**`0.7.1` basis (retained):** `0.7.1` makes the existing Gallery large-video path resilient on
 mobile browsers without changing its public workflow: AWS deployments now use
 S3 multipart uploads with server-owned upload IDs, 8 MiB signed parts,
 per-part retry, and exact-size verification before media becomes ready. The
@@ -170,3 +215,18 @@ milestones, buckslip habit, 2 lesson plans.
 | 2026-11-23 | `55172b9` | CSP `connect-src` allows S3 multipart PUTs (PR #18). Unversioned. |
 | 2026-11-23 | `4917d29` | Printable development evidence appendix + SHA-256 upload de-duplication (PR #19). Unversioned. us-west-2 deploy failed on 2026-11-23 (malformed DB on restore) and succeeded on redeploy 2026-12-02; both regions now match. |
 | 2026-12-11 | `530c7cf` | Security + log-noise consolidation (PR #23): react-router-dom 7.18.7, Litestream 0.5.20, hourly L0 retention check, docs audit. Unversioned. Deployed to both regions as `20261211-163509` (`sha256:45059847…`). |
+| 2026-12-12 | `b31a298` | Read-only us-west-2 standby following east's replica (PR #25). |
+| 2026-12-14 | `edbcaee` | Fail-back ordering; contact delete (PR #26). |
+| 2026-12-15 | `039bfeb` | Write fence: an old container can't write after a new one claims (PR #29). |
+| 2026-12-16 | `3b857c7` | Litestream 0.5.21 (golang.org/x/net CVEs) (PR #31). |
+| 2026-12-17 | `c083f71` | Writer owner record: a returning east boots as a follower (PRs #35 to #37). |
+| 2026-12-18 | `b7d1d22` | Logouts and SES events work from either region (PR #40); 503 handling in the SPA (PR #39). |
+| 2026-12-19 | `f4728d0` | An abandoned upload no longer blocks a retry (PR #50). |
+| 2026-12-19 | `f2543b3` | Admin-only user delete with typed confirmation (PR #54). |
+| 2026-12-19 | `226aad8` | Delete markers replicate east→west; west deletes applied to east at fail-back (PRs #57 to #61). |
+| 2026-12-20 | `af8676e` | WAF logging in both regions, credentials redacted, 90 days (PR #62); JWT secret rotated (PR #63). |
+| 2026-12-20 | `a9adb14` | WAF body rules scoped to the upload routes (PR #65); aborted-failover drill (PR #66). |
+| 2026-12-26 | `c200b25` | Pre-push gate that runs the CI checks before a push; `TOOLS.md` (PR #69). |
+| 2026-12-27 | `f6d031d` | Failover test data deleted; cleanup script rewritten (PR #71). |
+| 2026-12-27 | `78d9b9e` | Manager's screen: user administration from the app (PR #72). Deployed `20261227-131949`. |
+| 2026-12-27 | — | **v0.8.0**: exposure audit, null-byte 500 fixed, version records brought up to date. |

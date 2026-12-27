@@ -101,9 +101,9 @@ The failover, upload, delete and security work is **finished** (2026-12-14 to 12
 out on 2026-12-20; `next_steps/02_backlog.md` holds only open work. Each item needs the owner's
 go-ahead.
 
-1. **Decide A15** (setup tokens are stored in the WAF logs) **and A16** (send one real invitation). Both
-   are in the backlog and both need the owner's go-ahead. The Manager's screen itself is deployed and tested
-   live (`SECURITY_REVIEW.md` §15).
+1. **Owner decisions from the 0.8.0 audit** (`SECURITY_REVIEW.md` §16): A15 setup tokens in the WAF
+   logs, A16 one real invitation email, A17 personal details in the public repository, A18 MFA and key
+   rotation for `house-user`. All need the owner. Version 0.8.0 is released.
 2. **Pillow advisory** (A14): remove its pip-audit exception once a fix is released.
 3. **Optional security follow-ups:** show the WAF's RFI rule firing (A13); add AWS's SQLi rule
    set (A12); a drill with the operator's IAM access to us-east-1 denied (C2, `NEXT.md`
@@ -112,7 +112,6 @@ go-ahead.
    bounties, lesson visibility, child-development questions, shorter failover windows, finishing a
    video cut by a failover). The Manager's screen (B1) is done.
 5. **Blocked:** SMS Center, on the owner's A2P 10DLC registration (C1).
-6. **Housekeeping:** cut version 0.8.0 with a ledger entry (backlog D; 52 PRs unversioned as of #72).
 
 How a production drill goes: `deploy/drill/RUNBOOK.md`. Budget about 45 minutes
 and under $1. The site is read-only about 5 minutes on failover and 10 to 14 on
