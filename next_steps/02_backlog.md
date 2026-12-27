@@ -52,20 +52,25 @@ Every live test used "no email". The screen's send path has run only against the
 add a throwaway account with an address you own and email on, confirm the message arrives, open the link, then
 delete the account. It sends real email, so it needs your go-ahead and an address.
 
-### A17. Personal details in the public repository (needs your decision)
+### A17. Ask GitHub to purge the old pull-request commits (owner action)
 
-Found in the 2026-12-27 audit (`deploy/SECURITY_REVIEW.md` §16). The repository is public and contains your
-email (8 files, 13 commits), your phone number (one archived file, 3 commits), the AWS account id, and the child's
-full name once (an archived PR description). No secret. Options:
-1. **Make the repository private.** One GitHub setting; nothing else changes. GitGuardian and Actions keep working.
-2. **Scrub the current files** (replace with placeholders). Easy, but history still has them.
-3. **Rewrite history** to remove them. Force-pushes `master` and breaks every clone and PR link. Only worth it if
-   the repo must stay public.
+The history is rewritten and force-pushed (2026-12-27, `SECURITY_REVIEW.md` §16), but GitHub keeps every PR's
+old commits (`refs/pull/1..74/head`), and the PR pages show them. Only GitHub Support can remove them: send a
+"remove sensitive data" request naming the repository, saying history was rewritten, giving the old tip
+`f904700`, and asking them to remove cached views and dereference the old PR commits. Making the repository
+private hides everything at once and can be done first.
 
 ### A18. Protect the operator account (owner action)
 
 `house-user` has **no MFA** and its one access key dates from 2026-01-13. Add MFA, rotate the key (create the new
 one, switch `~/.aws/credentials`, check, delete the old), and delete `~/Downloads/aws-secrets-backup-20261202/`.
+
+### A19. Stop local imports from claiming the production write fence
+
+`writefence` and `writerowner` contact S3 whenever `DB_REPLICA_BUCKET` / `WRITER_RECORD_BUCKET` are set, even with
+`DEPLOY_MODE=local`. With `.arn-env` loaded, importing the app wrote a fence claim to production's DB bucket
+(2026-12-27, harmless, `SECURITY_REVIEW.md` §16). Guard both with `IS_AWS`, add a test, and check the entrypoint
+still claims in AWS.
 
 ## B. Needs an owner decision first
 

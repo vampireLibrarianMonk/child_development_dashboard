@@ -42,6 +42,9 @@ documents, then `next_steps/archive/`.
   throwaway profile (`deploy/drill/drill.py setup`) and tear it down.
 - **Keep contacts id 1 "Prod live test" and id 3 "Family Contact".**
 - Copies of real data only in `mktemp -d` with `umask 077`; delete them after.
+- **Never import the app with `.arn-env` loaded.** The write fence would claim in production's DB bucket
+  (it happened once, 2026-12-27). Use `env -u DB_REPLICA_BUCKET -u WRITER_RECORD_BUCKET WRITE_FENCE=0`.
+- **History was rewritten 2026-12-27** to remove personal details. Any old clone must be re-cloned.
 - After any production drill, check Robert's data in a restored copy: **689
   entries, 41 media rows (4 ready, 37 deleted, none pending), contacts 1 to 5, 9
   users**. (Notes before 2026-12-19 said "17 live"; that counted 13 abandoned
@@ -73,12 +76,12 @@ documents, then `next_steps/archive/`.
 **Writing style the owner wants**: plain, direct, short sentences; no em-dash
 chains, no filler, no closing summary of the summary.
 
-## 2. Production right now (verified 2026-12-27 after the Manager's screen deploy)
+## 2. Production right now (verified 2026-12-27 after the 0.8.0 deploy)
 
 | | us-east-1 | us-west-2 |
 |---|---|---|
 | Role | primary (writer) | standby (read-only follower of east) |
-| Image | `20261227-131949`, `sha256:5c1d1b4f876f…` | same |
+| Image | `20261227-210744` (release 0.8.0), `sha256:159a07fdb83c…` | same |
 | Replica path | `life_plan.db-reconciled-20261220-012940` | follows the same path |
 | Write fence | generation 3 (after the 2026-12-20 restart) | not used |
 | Owner record | **E, version 18** (`writer-owner/owner.json`, west's DB bucket) | |
@@ -101,9 +104,9 @@ The failover, upload, delete and security work is **finished** (2026-12-14 to 12
 out on 2026-12-20; `next_steps/02_backlog.md` holds only open work. Each item needs the owner's
 go-ahead.
 
-1. **Owner decisions from the 0.8.0 audit** (`SECURITY_REVIEW.md` §16): A15 setup tokens in the WAF
-   logs, A16 one real invitation email, A17 personal details in the public repository, A18 MFA and key
-   rotation for `house-user`. All need the owner. Version 0.8.0 is released.
+1. **Owner actions from the 0.8.0 audit** (`SECURITY_REVIEW.md` §16): A15 setup tokens in the WAF logs,
+   A16 one real invitation email, A17 ask GitHub Support to purge the old PR commits (the history itself is
+   already rewritten), A18 MFA and key rotation for `house-user`. A19 is a small code guard.
 2. **Pillow advisory** (A14): remove its pip-audit exception once a fix is released.
 3. **Optional security follow-ups:** show the WAF's RFI rule firing (A13); add AWS's SQLi rule
    set (A12); a drill with the operator's IAM access to us-east-1 denied (C2, `NEXT.md`

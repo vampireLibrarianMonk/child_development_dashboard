@@ -906,26 +906,54 @@ was "Internal Server Error"), but an unhandled error is a fault. A middleware no
 with 404. `tests/test_spa_null_byte.py` covers it; mutation-checked (the 4 null-byte cases fail without the
 check, normal paths still serve the app).
 
-### Personal information in the public repository (owner's decision)
+### Personal information in the public repository: removed from history (2026-12-27)
 
-The repository is **public**. It contains no secret, but it does contain:
-- **The owner's email** `owner@example.com` in 8 tracked files, and in 13 commits of history.
-- **The owner's phone number** in `next_steps/archive/02_backlog_through_2026-12-19.md`, 3 lines, and 3 commits.
-- **The AWS account id** in 3 files (test SNS topic ARNs, one doc command, the archived backlog). An account id is
-  not a credential.
-- Bucket names, App Runner hostnames and the multi-region key id, in a few docs.
-- **The child's full name in one archived PR description** (as a sample file name), and the child's first name and
-  account name in docs. No date of birth, no photo: the one tracked image is `true-power.jpg`, a reference
-  illustration.
-- Every commit's author email (`git log`), which GitHub shows anyway.
+The repository is public. The audit found the owner's email and phone number, full names (the child's,
+the owner's and a relative's), the family surname, account usernames, an old sender address and the AWS
+account id in tracked files, in old file versions and in commit messages. The first poster image (June 2026)
+showed the child's full name as rendered text. No secret was among them.
 
-Removing text from the current files is easy, but **history keeps it**. Taking it out of history means rewriting
-every commit and force-pushing `master`, which breaks every clone and every PR link. Making the repository private
-is one setting. Both are the owner's call (backlog A17). Nothing was changed.
+**What was done, with the owner's approval:**
+- **The history was rewritten** with `git-filter-repo`, in a separate clone. Every form was replaced with a
+  placeholder (`owner@example.com`, `Child Name`, `Owner Name`, `surname`, `owner-admin`, `123456789012`,
+  `555-555-0100`, and so on), in file contents and commit messages, including case and URL-encoded variants.
+- **Commit authorship:** all 356 commits now name "Owner" with the GitHub noreply address.
+- **The first poster PNG** was re-rendered from its source with the name replaced, and swapped in.
+- **Verified:** zero matches in all 3,015 objects of the new `master`, in a fresh clone from GitHub. The same
+  356 commits, 77 merges and file list as before. 323 backend tests pass and the frontend builds.
+- **Force-pushed** to `master` (`f904700` → `5bf0fc2`) with a lease. The owner disabled the branch rules for
+  the push and turned them back on after.
 
+**Still exposed, outside our control:**
+- **GitHub keeps every pull request's old commits** (`refs/pull/1..74/head`, read-only). A fresh mirror
+  clone still finds the old history there (about 2,250 matches), and each PR's "Files changed" page shows it.
+  Only **GitHub Support** can remove them: the "remove sensitive data" request, naming the repository, the
+  rewrite and the old tip `f904700`. **Making the repository private** hides all of it at once.
+- Anyone who cloned or archived the repository before 2026-12-27 keeps the old history. There were 0 forks.
+
+The placeholders read oddly in a few old notes ("the owner is Patrick (`owner@example.com`)"). The facts they
+described are unchanged.
 ### Still open from earlier
 
 - **A15:** the WAF logs store setup tokens from `/setup?token=`.
 - **The operator user `house-user` has no MFA**, and one access key, created 2026-01-13 (almost a year old). A
   leaked key would control the whole account. Rotating the key and adding MFA are both owner actions (A18).
 - **`~/Downloads/aws-secrets-backup-20261202/`** still holds plaintext secrets on the operator's machine.
+
+### A mistake during the audit: a fence claim written to an unused prefix (2026-12-27)
+
+To count the app's routes I imported `main` on the operator's machine with `.arn-env` loaded, so
+`DB_REPLICA_BUCKET` was set. The import ran the write fence's startup claim, which wrote one 106-byte
+`writer-generation.json` (generation 165) under the **default prefix `life_plan.db/`** in east's DB bucket.
+
+- **No effect on production.** Both regions use `life_plan.db-reconciled-20261220-012940`, which has its own
+  fence object. Checked straight after: east's fence still generation 5 and not fenced, owner record E v18,
+  both health checks 6/6. Nothing has used the `life_plan.db/` prefix since 2026-12-15 (164 older versions
+  of the same file, all from that day's fence tests).
+- **It can't be removed yet.** Object Lock (GOVERNANCE) holds it until 2027-01-03. After that, deleting it adds a
+  delete marker and the 60-day noncurrent lifecycle removes it.
+- **Why it could happen:** `writefence` and `writerowner` decide to contact S3 from environment variables
+  alone, not from `DEPLOY_MODE`. Any local import with `.arn-env` loaded behaves like a production writer.
+- **Rule from now on:** never import the app with `.arn-env` in the environment. Run local code with
+  `env -u DB_REPLICA_BUCKET -u WRITER_RECORD_BUCKET WRITE_FENCE=0`, or in a shell that never sourced it.
+  A code guard (skip both claims unless `DEPLOY_MODE=aws`) is backlog A19.

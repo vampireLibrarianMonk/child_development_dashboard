@@ -53,8 +53,13 @@ the work landed and are kept as they were.
 
 ### Deployment
 
-- Running image at release time: `20261227-131949` (`sha256:5c1d1b4f876f`) in both regions. The release PR
-  itself carries the null-byte fix and is deployed after merge.
+- Deployed 2026-12-27 as image `20261227-210744` (`sha256:159a07fdb83c`) in both regions, east then west.
+  Checked after: both healthy, owner record E v18, both health checks 6/6, `/%00` now 404.
+
+### Repository
+
+- History rewritten 2026-12-27 to remove personal details (`deploy/SECURITY_REVIEW.md` §16). Every commit id
+  changed; old clones must be re-cloned.
 
 ### Known open items
 
