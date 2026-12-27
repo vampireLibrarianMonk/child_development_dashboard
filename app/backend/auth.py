@@ -98,7 +98,9 @@ def get_current_user(
         raise credentials_exception
 
     user = db.query(User).filter(User.id == int(user_id)).first()
-    if user is None:
+    if user is None or user.disabled:
+        # A disabled account's existing sessions stop working at once, even on a
+        # standby that can't bump token_version.
         raise credentials_exception
     # Token revocation: a token's `tv` claim must match the user's current
     # token_version. Bumping token_version (logout / password change) instantly

@@ -74,6 +74,7 @@ def ensure_columns():
         "setup_token_hash": "setup_token_hash VARCHAR(255)",
         "setup_token_expires": "setup_token_expires DATETIME",
         "token_version": "token_version INTEGER NOT NULL DEFAULT 0",
+        "disabled": "disabled INTEGER NOT NULL DEFAULT 0",
     }
     with engine.begin() as conn:
         existing = {row[1] for row in conn.execute(text("PRAGMA table_info(users)"))}

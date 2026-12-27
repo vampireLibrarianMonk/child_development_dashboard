@@ -204,8 +204,11 @@ private.
   (Easy DKIM + custom MAIL FROM + `_dmarc` record, both regions). Fixed a real
   DMARC-fail bounce caused by the earlier `@proton.me` sender. (Commits `0ee46c7`,
   `7ef2d5e`.) Invitations carry no password and a 72h expiry.
-- The web app never sends email — only the local `provision_user.py` CLI does, so
-  there is no public email-send surface to abuse.
+- **Who sends email (corrected 2026-12-26).** Earlier text said only the CLI sends. That stopped
+  being true with the Email Center and contact verification. Today the web app sends: contact
+  verification codes, Email Center messages, and (since the Manager's screen) account invitations.
+  Every sender is behind a login. Invitations are admin-only (`/api/users`, 20 per 5 minutes per
+  client) and go to the address an admin typed. The CLI still works. See §15.
 
 ---
 
@@ -800,3 +803,44 @@ password gets 401; the drill tools, which read the secret, still log in.
 
 `ADMIN_FORCE_SYNC=1` remains the way to push a secret onto the account when the current password is
 unknown. It updates the first admin row, which is `admin` (id 1).
+
+---
+
+## 15. Manager's screen: user administration from the app (2026-12-26)
+
+**What it adds.** An admin-only screen and API (`/users`, `/api/users`) to list, add, edit, disable, enable,
+re-invite and (via the existing route) delete accounts.
+
+**Rules, and the test that fails if each is removed** (`tests/test_manage_users.py`, mutation-checked):
+
+| Rule | Test |
+|---|---|
+| Every route needs `require_admin` | `test_every_route_requires_admin` (also fails if a sixth route appears unreviewed) |
+| An admin never sets, sees or receives a password; a new login gets a random throwaway one | `test_created_login_cannot_sign_in_until_setup` |
+| The raw setup link is returned only when it was not emailed | `test_create_emails_a_link_and_returns_no_secret` |
+| A failed send keeps the account and hands the link to the admin | `test_failed_send_keeps_the_account_and_hands_back_the_link` |
+| You can't change your own role or disable yourself | `test_cannot_change_own_role_or_disable_self` |
+| The last active admin can't be demoted or disabled | `test_cannot_demote_or_disable_the_last_active_admin` |
+| A login that owns a child's profile can't change role | `test_cannot_change_role_while_linked_to_a_profile` |
+| Disabling blocks login | `test_disable_blocks_login_and_existing_sessions` |
+| A disabled account's existing sessions stop working, on its own and not only via the token bump | `test_disabled_flag_alone_rejects_a_valid_session` |
+| Resend replaces the old link | `test_resend_replaces_the_old_link` |
+
+**Design choices.**
+- **Disable, not delete, is the normal way to remove access.** Disabling keeps every row the person owns.
+  Delete stays the stricter route from PR #54: typed username, and refused while anything points at the account.
+- **A disabled user gets the same generic 401 as a wrong password**, so the login response doesn't reveal
+  the account's state. The admin screen does show it.
+- **`get_current_user` checks `disabled`.** A standby region can't bump `token_version`, so a flag read from
+  the replicated database is what ends a disabled person's sessions there.
+- **The link's address comes from `APP_URL`**, never from the request, so a forged Host header can't point an
+  invitation at another site.
+- **Role changes and disabling bump `token_version`**, so the person signs in again under the new rules.
+
+**New column:** `users.disabled` (integer, default 0), added by the idempotent boot migration. A standby
+skips migrations and receives the column through replication, so deploy east first and let west follow,
+the same order as every release.
+
+**Not proven here.** The screen was tested against a throwaway local server, not production. The email
+send path (SES) was exercised only with the console sender; the invitation template itself is the one the
+CLI has used since 2026-10-21.

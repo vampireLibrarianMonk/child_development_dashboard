@@ -83,6 +83,53 @@ class UserResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class ManagedUserCreate(BaseModel):
+    """Admin creates a login. No password: the person sets their own from a one-time link."""
+
+    username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9._-]+$")
+    display_name: str = Field(min_length=1, max_length=200)
+    email: str = Field(min_length=3, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    role: Role = Role.readonly
+    send_email: bool = True
+    expires_hours: int = Field(default=72, ge=1, le=168)
+
+
+class ManagedUserUpdate(BaseModel):
+    """Every field is optional; only the ones sent are changed."""
+
+    display_name: str | None = Field(default=None, min_length=1, max_length=200)
+    email: str | None = Field(default=None, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    role: Role | None = None
+    disabled: bool | None = None
+
+
+class ResendInviteRequest(BaseModel):
+    send_email: bool = True
+    expires_hours: int = Field(default=72, ge=1, le=168)
+
+
+class ManagedUserResponse(BaseModel):
+    id: int
+    username: str
+    display_name: str
+    email: str | None
+    role: Role
+    status: str  # active | awaiting_setup | setup_expired | disabled
+    created_at: datetime | None
+    setup_expires_at: datetime | None = None
+    profile_id: int | None = None  # the child's profile this login owns, if linked
+    profile_name: str | None = None
+
+
+class InviteResult(BaseModel):
+    user: ManagedUserResponse
+    invite_sent: bool
+    # Only set when send_email was false (or sending failed): shown once to the admin.
+    setup_link: str | None = None
+    expires_at: datetime
+    detail: str | None = None
+
+
 class SetupTokenRequest(BaseModel):
     email: str | None = None
     expires_hours: int = 24

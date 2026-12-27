@@ -364,9 +364,11 @@ Do not use the multi-region app key (`alias/life-planning-mr`) for the trail.
 
 ## Email (Amazon SES) — account invitations
 
-New-user invitations (one-time, 72h "set your password" links) are sent by the
-**local `provision_user.py` CLI** via Amazon SES. The running web app never
-sends email, so there's no public email-send surface.
+New-user invitations (one-time "set your password" links, 72h by default) are sent by an
+admin from the app's **Manage users** screen, or by the local `provision_user.py` CLI. Both use
+Amazon SES. The app's instance role already holds `ses:SendEmail` for the verified sender, so
+the screen needed no IAM change. Invitations are admin-only and rate-limited; they don't count
+against the Email Center's daily cap.
 
 ### What exists (both regions — east primary, west failover)
 | Thing | Value |

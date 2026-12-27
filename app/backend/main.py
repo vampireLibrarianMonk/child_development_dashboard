@@ -29,6 +29,7 @@ from routes import (
     funds,
     gallery,
     lessons,
+    manage_users,
     pillars,
     profiles,
     users,
@@ -177,6 +178,7 @@ async def security_headers(request, call_next):
 
 
 app.include_router(users.router)
+app.include_router(manage_users.router)
 app.include_router(profiles.router)
 app.include_router(pillars.router)
 app.include_router(economy.router)

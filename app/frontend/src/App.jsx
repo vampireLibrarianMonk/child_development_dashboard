@@ -4,11 +4,12 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Profile from './pages/Profile'
 import Setup from './pages/Setup'
+import Users from './pages/Users'
 import Demo from './pages/Demo'
 import RegionFailoverBanner from './components/RegionFailoverBanner'
 import ReadOnlyBanner from './components/ReadOnlyBanner'
 import ForbiddenToast from './components/ForbiddenToast'
-import { refreshClaims, getClaims, isReadonly } from './services/auth'
+import { refreshClaims, getClaims, isReadonly, isAdmin } from './services/auth'
 
 export default function App() {
   // null = still checking the cookie session; false = not logged in; true = in.
@@ -83,6 +84,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/profile/:id" element={<Profile />} />
+          {/* Admin only here for the UI; every /api/users call is admin-only on the server. */}
+          <Route path="/users" element={isAdmin() ? <Users /> : <Navigate to="/" />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </BrowserRouter>

@@ -77,6 +77,8 @@ class User(Base):
     # password change). The JWT carries this as a `tv` claim; get_current_user
     # rejects a token whose tv != the current column value.
     token_version = Column(Integer, nullable=False, default=0)
+    # 1 = an admin turned this login off. Kept, not deleted: nothing the user owns is touched.
+    disabled = Column(Integer, nullable=False, default=0)
 
     # A child user links to their profile
     profile = relationship("Profile", back_populates="user", uselist=False)
