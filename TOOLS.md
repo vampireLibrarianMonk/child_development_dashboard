@@ -42,7 +42,7 @@ CI always runs every check, so a skipped local gate is caught there.
 | Job | Tool | Checks |
 |---|---|---|
 | `gates` | pre-commit | All the hooks above, over the whole repo |
-| `backend-tests` | **pytest** 8.3 | The backend test suite (289 tests on 2026-12-26) |
+| `backend-tests` | **pytest** 8.3 | The backend test suite (318 tests on 2026-12-27) |
 | `frontend` | **Vite** 7 | The production frontend build |
 | `image-scan` | **Docker** + **Trivy** (trivy-action 0.35.0) | Builds the image and fails on HIGH or CRITICAL CVEs with a fix (`.trivyignore` holds reviewed exceptions) |
 
@@ -50,7 +50,7 @@ CI always runs every check, so a skipped local gate is caught there.
 
 | Tool | Run with | Covers |
 |---|---|---|
-| **Playwright** 1.55 + **axe-core** | `cd app/frontend && npm test` (needs a running server) | 11 spec files: the UI walkthrough, accessibility, read-only accounts |
+| **Playwright** 1.55 + **axe-core** | `cd app/frontend && npm test` (needs a running server) | 12 spec files: the UI walkthrough, accessibility, read-only accounts |
 | `scripts/eval_ui.sh` | itself | The device evaluation: desktop, five phones (three iPhones, a Galaxy S24, a Pixel 7) and a 768 px tablet, on a throwaway local server |
 | `deploy/drill/drill.py` | `deploy/drill/RUNBOOK.md` | A production failover drill with a continuous writer; reports any lost write |
 | `deploy/drill/upload_drill.py` | `deploy/failover/UPLOAD_TESTS.md` | Photo and video uploads on both regions, deletes across a failover |

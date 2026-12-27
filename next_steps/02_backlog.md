@@ -1,6 +1,7 @@
 # Backlog
 
 Open work only. Closed out 2026-12-20; updated 2026-12-26. Finished items are archived word for word:
+[`archive/backlog_done_2026-12-27.md`](archive/backlog_done_2026-12-27.md) (2026-12-27),
 [`archive/backlog_done_2026-12-26.md`](archive/backlog_done_2026-12-26.md) (2026-12-26),
 [`archive/backlog_done_2026-12-19_to_20.md`](archive/backlog_done_2026-12-19_to_20.md)
 (2026-12-19 to 20) and [`archive/02_backlog_through_2026-12-19.md`](archive/02_backlog_through_2026-12-19.md)
@@ -32,11 +33,29 @@ medium): `ImageMath` integer divide can crash on a crafted image. No fixed relea
 `.pre-commit-config.yaml`, and confirm pip-audit passes. Check:
 `curl -s https://api.github.com/advisories/GHSA-rr9w-vmjp-9cg9` (`first_patched_version`).
 
+### A15. Stop setup tokens being stored in the WAF logs (needs your go-ahead)
+
+Found 2026-12-27 (`deploy/SECURITY_REVIEW.md` §15). `GET /setup?token=...` stores the token in the WAF log for
+90 days, because only three headers are redacted. Options, cheapest first:
+1. **Redact the query string** in both regions' WAF logging configuration. One setting per region. Cost: the logs
+   lose all query strings (the app's routes put little there), which makes some investigations harder. This is a
+   live security-setting change, so it needs your go-ahead.
+2. **Carry the token in the URL fragment** (`/setup#token=`). A fragment is never sent to the server, so it can't
+   reach any log. Cost: a code change and a deploy, and invitations already sent with `?token=` must keep working
+   (the page would read both).
+3. Do both. The redaction protects old links and the fragment fixes the cause.
+Until then: an unused invitation is in the log for as long as it is valid (72 h), and a used one is dead.
+
+### A16. Send one real invitation through the Manager's screen (needs your go-ahead)
+
+Every live test used "no email". The screen's send path has run only against the console sender. To prove it,
+add a throwaway account with an address you own and email on, confirm the message arrives, open the link, then
+delete the account. It sends real email, so it needs your go-ahead and an address.
+
 ## B. Needs an owner decision first
 
 | # | Item | Decision needed | Notes |
 |---|---|---|---|
-| B1 | **Manager's screen**: BUILT, in PR, not yet deployed | Merge, then deploy (east first) | `/users` and `/api/users`: list, add, edit, disable, resend, delete. See `deploy/SECURITY_REVIEW.md` §15. Still to do after deploy: try it once on the live site with a throwaway account, and check it in a real phone browser. |
 | B2 | **Lineage bounties** on the Heritage pillar (not a new pillar) | Approve the bounty set | Archive item 3. |
 | B3 | **Lesson-plan visibility**: child plus LLM evaluation instead of family-visible | Answer Q1 to Q5 | Archive item 10; current behaviour is deliberate. |
 | B4 | **Child Development open questions**: corpus sign-off, who edits objectives, print scope, worries on print | Patrick and Sara | Archive item 2. |
@@ -66,7 +85,7 @@ us-east-1 denied (`NEXT.md` section 2, option 1).
   hour (23 in the 24 hours to 2026-12-20 23:00 UTC). No data impact; noise only.
 - **3 old email messages stay "submitted"** (ids 1 to 3, all sent 2026-11-10, before the
   `eventType` fix). Their delivery events weren't applied then. Nobody has asked to correct them.
-- **Version**: `VERSION` says 0.7.1, from 2026-11-22; 51 PRs have merged since (#18 to #71, counted from the GitHub API on 2026-12-27), all
+- **Version**: `VERSION` says 0.7.1, from 2026-11-22; 52 PRs have merged since (#18 to #72, counted from the GitHub API on 2026-12-27), all
   unversioned. The ledger's history stops at PR #23. Cut 0.8.0, with a ledger entry, when convenient.
 - **Unexplained 2026-11-23 west crash** ("database disk image is malformed"). Likely a restore race
   that the follower design removed; every restore is now verified before serving.
