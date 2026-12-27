@@ -875,3 +875,57 @@ unused, unexpired invitation would sit in the log in the clear.
 
 **Not changed yet.** Fixing it alters a live security setting, so it needs the owner's go-ahead. Options are in
 backlog A15.
+
+---
+
+## 16. Exposure audit before 0.8.0 (2026-12-27)
+
+A read-only check of everything an outsider can reach: the public GitHub repository (all 278 commits), the
+live site anonymously, and the AWS resources behind it. Nothing live was changed except the null-byte fix below,
+which ships with 0.8.0.
+
+### No exposure found
+
+| Checked | Result |
+|---|---|
+| Secrets in git history | gitleaks over all 278 commits: **no leaks**. No `.env`, key, database, backup or credential file is tracked or ever was. `.arn-env` and `*.db` are ignored. |
+| Every API route, anonymously | All **133** routes called on the live site with no session: **127 refused** (122 × 401, 1 × 403, 2 × 404, 2 × 422). The 6 that answer are meant to: health, alive, logout, and the 3 demo routes (fake data, "Alex Example"). |
+| Paths that look sensitive | `/.git/config`, `/app/backend/life_plan.db`, `/openapi.json` and others return 200, but the body is **byte-identical to the app shell** (same SHA-256 as `/`). No file is served. `/.env` and every `../` traversal, plain or encoded, gets 403 from the WAF. |
+| API docs | `/docs`, `/redoc` and `/openapi.json` are switched off in AWS mode (`main.py`); those paths only return the app shell. |
+| `/api/health` | Shows region, role, write-fence generation and owner record. No secret, no user data. It's public by design: Route 53 and the failover banner need it. |
+| Headers and TLS | HSTS (1 year, subdomains), strict CSP, `X-Frame-Options: DENY`, `nosniff`, `no-referrer`, COOP, a permissions policy. HTTP redirects to HTTPS (301). |
+| The raw App Runner URLs | Both answer, but **the WAF is attached to the App Runner services themselves** in both regions, so a request to the raw URL gets the same rules as the custom domain. |
+| S3 | All 5 project buckets block every form of public access, have no public policy, and use KMS. The account's other 4 buckets also block public access. |
+| App Runner role | Inline policy only, **no wildcard action or resource**: named secrets, named buckets, named keys, SES for one identity. |
+| CloudTrail | `life-planning-audit` is logging. |
+
+### Fixed: a null byte in a URL gave HTTP 500
+
+`GET /%00` (and `/assets/%00`) returned 500 because the file lookup raised. It exposed nothing (the body
+was "Internal Server Error"), but an unhandled error is a fault. A middleware now refuses a null byte in any path
+with 404. `tests/test_spa_null_byte.py` covers it; mutation-checked (the 4 null-byte cases fail without the
+check, normal paths still serve the app).
+
+### Personal information in the public repository (owner's decision)
+
+The repository is **public**. It contains no secret, but it does contain:
+- **The owner's email** `owner@example.com` in 8 tracked files, and in 13 commits of history.
+- **The owner's phone number** in `next_steps/archive/02_backlog_through_2026-12-19.md`, 3 lines, and 3 commits.
+- **The AWS account id** in 3 files (test SNS topic ARNs, one doc command, the archived backlog). An account id is
+  not a credential.
+- Bucket names, App Runner hostnames and the multi-region key id, in a few docs.
+- **The child's full name in one archived PR description** (as a sample file name), and the child's first name and
+  account name in docs. No date of birth, no photo: the one tracked image is `true-power.jpg`, a reference
+  illustration.
+- Every commit's author email (`git log`), which GitHub shows anyway.
+
+Removing text from the current files is easy, but **history keeps it**. Taking it out of history means rewriting
+every commit and force-pushing `master`, which breaks every clone and every PR link. Making the repository private
+is one setting. Both are the owner's call (backlog A17). Nothing was changed.
+
+### Still open from earlier
+
+- **A15:** the WAF logs store setup tokens from `/setup?token=`.
+- **The operator user `house-user` has no MFA**, and one access key, created 2026-01-13 (almost a year old). A
+  leaked key would control the whole account. Rotating the key and adding MFA are both owner actions (A18).
+- **`~/Downloads/aws-secrets-backup-20261202/`** still holds plaintext secrets on the operator's machine.

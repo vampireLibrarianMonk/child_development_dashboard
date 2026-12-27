@@ -52,6 +52,21 @@ Every live test used "no email". The screen's send path has run only against the
 add a throwaway account with an address you own and email on, confirm the message arrives, open the link, then
 delete the account. It sends real email, so it needs your go-ahead and an address.
 
+### A17. Personal details in the public repository (needs your decision)
+
+Found in the 2026-12-27 audit (`deploy/SECURITY_REVIEW.md` §16). The repository is public and contains your
+email (8 files, 13 commits), your phone number (one archived file, 3 commits), the AWS account id, and the child's
+full name once (an archived PR description). No secret. Options:
+1. **Make the repository private.** One GitHub setting; nothing else changes. GitGuardian and Actions keep working.
+2. **Scrub the current files** (replace with placeholders). Easy, but history still has them.
+3. **Rewrite history** to remove them. Force-pushes `master` and breaks every clone and PR link. Only worth it if
+   the repo must stay public.
+
+### A18. Protect the operator account (owner action)
+
+`house-user` has **no MFA** and its one access key dates from 2026-01-13. Add MFA, rotate the key (create the new
+one, switch `~/.aws/credentials`, check, delete the old), and delete `~/Downloads/aws-secrets-backup-20261202/`.
+
 ## B. Needs an owner decision first
 
 | # | Item | Decision needed | Notes |
@@ -85,8 +100,7 @@ us-east-1 denied (`NEXT.md` section 2, option 1).
   hour (23 in the 24 hours to 2026-12-20 23:00 UTC). No data impact; noise only.
 - **3 old email messages stay "submitted"** (ids 1 to 3, all sent 2026-11-10, before the
   `eventType` fix). Their delivery events weren't applied then. Nobody has asked to correct them.
-- **Version**: `VERSION` says 0.7.1, from 2026-11-22; 52 PRs have merged since (#18 to #72, counted from the GitHub API on 2026-12-27), all
-  unversioned. The ledger's history stops at PR #23. Cut 0.8.0, with a ledger entry, when convenient.
+
 - **Unexplained 2026-11-23 west crash** ("database disk image is malformed"). Likely a restore race
   that the follower design removed; every restore is now verified before serving.
 - **Why three old avatars stayed** (A10, 2026-12-19): the avatar code deletes the old picture on

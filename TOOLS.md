@@ -42,7 +42,7 @@ CI always runs every check, so a skipped local gate is caught there.
 | Job | Tool | Checks |
 |---|---|---|
 | `gates` | pre-commit | All the hooks above, over the whole repo |
-| `backend-tests` | **pytest** 8.3 | The backend test suite (318 tests on 2026-12-27) |
+| `backend-tests` | **pytest** 8.3 | The backend test suite (323 tests on 2026-12-27, release 0.8.0) |
 | `frontend` | **Vite** 7 | The production frontend build |
 | `image-scan` | **Docker** + **Trivy** (trivy-action 0.35.0) | Builds the image and fails on HIGH or CRITICAL CVEs with a fix (`.trivyignore` holds reviewed exceptions) |
 

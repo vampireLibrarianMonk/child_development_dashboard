@@ -1,8 +1,8 @@
 # Software Bill of Materials (SBOM)
 
 **Project:** Life Plan Tracker
-**Version:** 0.7.1
-**Generated:** 2026-12-11
+**Version:** 0.8.0
+**Generated:** 2026-12-27
 
 ---
 
@@ -97,12 +97,12 @@ Versions are **exact pins** (`==`) — the running version equals the pin.
 | Component | Location | Sensitivity |
 |-----------|----------|-------------|
 | SQLite database | `app/backend/life_plan.db` | Contains child PII (name, DOB), behavior incidents, financial data, bounty history, discernment reflections |
-| Database backups | `app/backend/backups/` | Timestamped copies (last 10 retained) |
+| Database backups | `app/backend/backups/` (local), Litestream replica in S3 (AWS, Object Lock) | Local: timestamped copies, last 10 kept |
 | Uploaded files | `app/backend/uploads/` | Event attachments (images, videos, documents) |
 | JWT secret | AWS Secrets Manager (AWS mode) / `SECRET_KEY` env (local) | AWS mode **refuses to boot** without `JWT_SECRET_ARN`; no hardcoded prod default |
 | Planning documents | `docs/*.md` | 34 pillar/discernment/program guides + addenda, served filtered via API (admin only) |
 
-> **Runtime binary:** Litestream v0.5.20 (Apache-2.0) is downloaded in the
+> **Runtime binary:** Litestream v0.5.21 (Apache-2.0) is downloaded in the
 > Docker build (SHA256-verified) for continuous SQLite→S3 replication.
 
 ---
@@ -118,7 +118,7 @@ Versions are **exact pins** (`==`) — the running version equals the pin.
 | Discernment categories | 10 |
 | Bounty tiers | 10 (Bronze → Ironforged) |
 | Planning documents | 34 numbered guides + IMPLEMENTATION_NOTES + walkthrough |
-| API routes | 128 |
+| API routes | 133 |
 
 ---
 
@@ -127,7 +127,7 @@ Versions are **exact pins** (`==`) — the running version equals the pin.
 - Passwords are hashed with **bcrypt** directly (`bcrypt.gensalt()`, default cost
   factor 12); input is truncated to bcrypt's 72-byte limit. (passlib is pinned
   but no longer used.)
-- Authentication uses a **JWT (HS256, 2-hour expiry)** carried in an **httpOnly,
+- Authentication uses a **JWT (HS256, 30-day expiry)** carried in an **httpOnly,
   `SameSite=strict`, `Secure` cookie** (`lp_auth`), cookie-first with a Bearer
   header fallback; a `token_version` claim enables instant revocation
   (logout / password change). The token is **not** readable by JS.

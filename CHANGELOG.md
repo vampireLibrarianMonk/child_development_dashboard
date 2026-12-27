@@ -5,6 +5,64 @@ version remains the first line of [`VERSION`](VERSION).
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.8.0] - 2026-12-27
+
+Everything merged since 0.7.1 (PRs #17 to #73). The older dated notes below this section were written as
+the work landed and are kept as they were.
+
+### Added
+
+- **Manager's screen** (#72). Admins manage accounts at `/users`: list with status, add with a one-time
+  setup link (no password is ever set or seen by an admin), edit, disable and enable, resend or show the
+  link, link a child to a profile, and delete with the username typed. Guards: not yourself, not the last
+  active admin, not a role change while the login owns a child's profile. API: `/api/users`.
+- **Two-region failover** (#25 to #38). A read-only us-west-2 standby, a write fence, and a writer owner
+  record. Scripted promote, fail-back and abort in `deploy/failover_control.sh`.
+- **Deletes across regions** (#57 to #61) and **logouts across regions** (#40).
+- **Printable development evidence** (#19), with SHA-256 upload de-duplication.
+- **Admin-only user delete** (#54).
+- **Pre-push gate** (#69): the CI checks run locally before every push.
+- Drills: `deploy/drill/drill.py`, `upload_drill.py`, `email_drill.py`.
+
+### Fixed
+
+- A null byte in a URL returned HTTP 500; it now returns 404 (exposure audit, 2026-12-27).
+- An abandoned upload no longer blocks a retry of the same file (#50).
+- The CSP allows S3 multipart upload requests (#18).
+- SES event handling: signature checked before any fetch, the event type read correctly (#41, #42).
+- The SPA shows a clear message on 503 when the site is read-only (#39).
+- Reconcile ignores Litestream compaction files (#43).
+- `scripts/cleanup_test_data.sh` took 10 minutes and more; it now takes 9 s (#71).
+
+### Security
+
+- WAF logging in both regions, with `cookie`, `authorization` and `x-archive-token` redacted, kept 90 days
+  (#62). East's earlier log group held 136 session tokens and was recreated.
+- JWT secret rotated with no previous key, ending every session (#63).
+- WAF XSS and RFI body rules block on every path except the upload routes (#65).
+- Litestream 0.5.18 → 0.5.21 and react-router-dom 7.18.4 → 7.18.7 for published CVEs.
+- pip-audit exception for Pillow GHSA-rr9w-vmjp-9cg9 (no fix released; `ImageMath` unused).
+- Exposure audit: `deploy/SECURITY_REVIEW.md` §16.
+
+### Data model (additive)
+
+- `users.disabled`; `profile_media.dedupe_key`; `media_objective_link.featured_for_print`, `print_order`,
+  `cover_media_id`. All added by the boot migration; existing rows get the default.
+
+### Deployment
+
+- Running image at release time: `20261227-131949` (`sha256:5c1d1b4f876f`) in both regions. The release PR
+  itself carries the null-byte fix and is deployed after merge.
+
+### Known open items
+
+- A15 setup tokens in the WAF logs; A16 one real invitation email; A17 personal details in the public
+  repository; A18 MFA and key rotation for the operator account.
+
+## Notes written as the work landed (now part of 0.8.0)
+
 ### Changed (2026-12-17)
 
 - **Writer owner record** (not deployed yet). A record in west's DB bucket says
