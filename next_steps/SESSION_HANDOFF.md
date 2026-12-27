@@ -73,12 +73,12 @@ documents, then `next_steps/archive/`.
 **Writing style the owner wants**: plain, direct, short sentences; no em-dash
 chains, no filler, no closing summary of the summary.
 
-## 2. Production right now (verified 2026-12-26 08:40 EST; unchanged since the 2026-12-20 aborted-failover drill)
+## 2. Production right now (verified 2026-12-27 after the Manager's screen deploy)
 
 | | us-east-1 | us-west-2 |
 |---|---|---|
 | Role | primary (writer) | standby (read-only follower of east) |
-| Image | `20261219-214254`, `sha256:7f57db1fd2c3…` | same |
+| Image | `20261227-131949`, `sha256:5c1d1b4f876f…` | same |
 | Replica path | `life_plan.db-reconciled-20261220-012940` | follows the same path |
 | Write fence | generation 3 (after the 2026-12-20 restart) | not used |
 | Owner record | **E, version 18** (`writer-owner/owner.json`, west's DB bucket) | |
@@ -101,21 +101,18 @@ The failover, upload, delete and security work is **finished** (2026-12-14 to 12
 out on 2026-12-20; `next_steps/02_backlog.md` holds only open work. Each item needs the owner's
 go-ahead.
 
-1. **Manager's screen (B1): merge, deploy, then check it live.** Built and tested on a throwaway server
-   only. After the merge, deploy with `deploy/build_push.sh` (it goes east, then west). The new
-   `users.disabled` column is added by east's boot migration; west is a read-only follower and receives
-   it by replication. **Check west's health right after the deploy**: that ordering is reasoned, not yet
-   observed. Then make one throwaway user on the live site (email off, so you get the link), disable and
-   delete it, and leave Robert's data and the existing 9 users alone.
+1. **Decide A15** (setup tokens are stored in the WAF logs) **and A16** (send one real invitation). Both
+   are in the backlog and both need the owner's go-ahead. The Manager's screen itself is deployed and tested
+   live (`SECURITY_REVIEW.md` §15).
 2. **Pillow advisory** (A14): remove its pip-audit exception once a fix is released.
 3. **Optional security follow-ups:** show the WAF's RFI rule firing (A13); add AWS's SQLi rule
    set (A12); a drill with the operator's IAM access to us-east-1 denied (C2, `NEXT.md`
    section 2), the nearest substitute for the untestable S17.
 4. **Feature work waiting on owner decisions:** backlog section B (lineage
    bounties, lesson visibility, child-development questions, shorter failover windows, finishing a
-   video cut by a failover). The Manager's screen (B1) is built and in a PR.
+   video cut by a failover). The Manager's screen (B1) is done.
 5. **Blocked:** SMS Center, on the owner's A2P 10DLC registration (C1).
-6. **Housekeeping:** cut version 0.8.0 with a ledger entry (backlog D; 51 PRs unversioned as of #71).
+6. **Housekeeping:** cut version 0.8.0 with a ledger entry (backlog D; 52 PRs unversioned as of #72).
 
 How a production drill goes: `deploy/drill/RUNBOOK.md`. Budget about 45 minutes
 and under $1. The site is read-only about 5 minutes on failover and 10 to 14 on

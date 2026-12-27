@@ -841,6 +841,37 @@ re-invite and (via the existing route) delete accounts.
 skips migrations and receives the column through replication, so deploy east first and let west follow,
 the same order as every release.
 
-**Not proven here.** The screen was tested against a throwaway local server, not production. The email
-send path (SES) was exercised only with the console sender; the invitation template itself is the one the
-CLI has used since 2026-10-21.
+**Deployed and tested live, 2026-12-27** (image `20261227-131949`, `sha256:5c1d1b4f876f`, both regions):
+- **42 live checks passed** against east with one throwaway account, which was deleted at the end: create
+  (a link, no password anywhere in the response), duplicate and bad input refused, resend kills the old link,
+  setup works once only, sign-in, a non-admin gets 403 on every route and an anonymous caller 401, edit, a role
+  change signs the person out, disable ends sessions and blocks login with the same 401 as a wrong password,
+  enable, and every guard against the real accounts (not yourself, not the login that owns Robert's profile).
+- **The 8 Playwright tests passed on the live site**, and in iPhone 15 WebKit the page has no overflow and no
+  control under 44 px.
+- **West** (read-only standby) lists the 9 users, so the new column replicated, and refuses every new write
+  route with 503. The deploy order (east migrates, west follows) is now observed, not only reasoned.
+- **Robert's data is identical** before and after: 1 profile, 590 entries, 4 ready media, contacts 2, 4 and 5.
+  The 9 accounts are unchanged.
+- **App logs hold no token or password.** Over the test window, the strings `token=`, `setup?token` and
+  `password` appeared 0 times; the log lines are only `user created`, `user updated` and `invitation reissued`
+  with ids.
+
+**Not proven.** No real invitation email was sent: every live check used "no email" mode, because sending real
+mail needs the owner's go-ahead. The template and sender are the ones the CLI has used since 2026-10-21, but
+the new code path that calls them has only run against the console sender.
+
+### Found while testing live: setup tokens are stored in the WAF logs
+
+The WAF log redacts three headers (`cookie`, `authorization`, `x-archive-token`) but **not the query string**.
+A person opening their invitation fetches `GET /setup?token=<token>`, so the token is stored in
+`aws-waf-logs-life-planning` for 90 days. Counted, not read: east holds **1** such request since the log was
+recreated on 2026-12-20, west holds none. That one is from my own live test, and its token is dead (single
+use, and the account was deleted). Real invitations sent before 12-20 are not in these logs.
+
+Why it matters is the same as §13: a stored credential. The exposure is smaller, because the token works once
+and expires in 72 hours by default, and the log group is KMS-encrypted and limited to the operator. But an
+unused, unexpired invitation would sit in the log in the clear.
+
+**Not changed yet.** Fixing it alters a live security setting, so it needs the owner's go-ahead. Options are in
+backlog A15.
