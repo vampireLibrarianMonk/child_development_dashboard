@@ -4,7 +4,7 @@ ops: test-data cleanup done (1,032 objects); cleanup script rewritten to take 9 
 
 ## DESCRIPTION
 
-Stacked on #70: merge #70 first. The cleanup itself was done directly in S3, with your go-ahead; this PR
+The cleanup itself was done directly in S3, with your go-ahead; this PR
 records it and fixes the script. Nothing needs deploying.
 
 ## What was done in S3
@@ -30,6 +30,11 @@ The safety rules are unchanged: three test prefixes only, refuses a live-path ke
 typed confirmation to delete. **Mutation-checked:**
 - clock set before the lock dates: 0 deletable, all 1,032 reported locked;
 - live prefix set to a test prefix: the script refuses.
+
+## Also done: the west WAF log group tag
+
+The us-west-2 `aws-waf-logs-life-planning` log group had no `project` tag, so its few cents of cost showed as
+untagged. Tagged it `project=life-planning` like east. Retention is still 90 days. No other change.
 
 ## Docs
 

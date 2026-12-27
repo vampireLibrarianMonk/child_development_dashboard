@@ -12,3 +12,12 @@ one at a time and takes several minutes: run it with `timeout` and in the backgr
 About $0.015 a month until then. `deploy/failover/NEXT.md` section 1.
 
 **Closed 2026-12-26:** all 1,032 objects deleted (495 east, 537 west). See `deploy/failover/NEXT.md` section 1.
+
+## Small item: untagged west WAF log group
+
+Word for word as it stood in section D:
+
+> **Untagged west WAF log group**: `aws-waf-logs-life-planning` in us-west-2 has no `project` tag, so
+> its cost (a few cents) shows as untagged in Cost Explorer. Tagging it is one command.
+
+**Closed 2026-12-26:** tagged `project=life-planning` (the same as east). Retention is still 90 days.

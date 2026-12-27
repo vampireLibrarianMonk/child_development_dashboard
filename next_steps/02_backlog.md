@@ -70,7 +70,5 @@ us-east-1 denied (`NEXT.md` section 2, option 1).
   unversioned. The ledger's history stops at PR #23. Cut 0.8.0, with a ledger entry, when convenient.
 - **Unexplained 2026-11-23 west crash** ("database disk image is malformed"). Likely a restore race
   that the follower design removed; every restore is now verified before serving.
-- **Untagged west WAF log group**: `aws-waf-logs-life-planning` in us-west-2 has no `project` tag, so
-  its cost (a few cents) shows as untagged in Cost Explorer. Tagging it is one command.
 - **Why three old avatars stayed** (A10, 2026-12-19): the avatar code deletes the old picture on
   replacement, so they should have gone. Removed; cause not established, may predate the current code.
