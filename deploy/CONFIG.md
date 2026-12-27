@@ -28,6 +28,7 @@ These are independent of `DEPLOY_MODE`. Defaults come from the code.
 | `DB_REPLICA_BUCKET` | (unset) | S3 bucket Litestream replicates the SQLite DB to (AWS). |
 | `PRESIGN_TTL_SECONDS` | `3600` | Lifetime of presigned S3 URLs, in seconds. |
 | `SECRET_KEY_PREVIOUS` | (unset) | Previous JWT key, accepted during a key rotation (local mode; in AWS the JSON secret's `previous` field). Leave it out to end every session at once. |
+| `APP_URL` | `https://life-planning.my-deployment.com` in AWS, `http://localhost:8000` locally | Public address put in invitation emails. Set by configuration, never read from the request, so a forged Host header can't redirect an invitation. |
 | `NOTIFY_EMAIL_BACKEND` | `console` | `console` prints emails (dev); `ses` sends through SES. |
 | `SES_SENDER` | (unset) | From address, e.g. `no-reply@life-planning.my-deployment.com`. Falls back to `NOTIFY_EMAIL_FROM`. |
 | `SES_CONFIG_SET` | (unset) | SES configuration set for delivery/bounce/complaint events (prod: `life-planning`). |

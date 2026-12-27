@@ -105,6 +105,15 @@ def login(req: LoginRequest, request: Request, response: Response, db: Session =
                 "password yet, use the setup link from your invitation email."
             ),
         )
+    if user.disabled:
+        # An admin turned this login off. Same generic 401 (no enumeration signal).
+        raise HTTPException(
+            status_code=401,
+            detail=(
+                "Invalid credentials. If you were invited and haven't set a "
+                "password yet, use the setup link from your invitation email."
+            ),
+        )
     if user.must_change_password:
         # Account exists but the setup link hasn't been used — same generic 401
         # (don't distinguish this state from a wrong password to avoid enumeration).

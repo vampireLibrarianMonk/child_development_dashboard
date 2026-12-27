@@ -21,14 +21,14 @@ api -> sec : sign JWT (HS256, 30-day TTL)\nwith the current secret only
 api --> b : Set-Cookie: lp_auth\n(HttpOnly · Secure · SameSite=strict,\nmax-age = token TTL)
 note right of b
   Token is NOT readable by JS.
-  Same generic 401 for bad user,
-  bad password, or pre-setup.
+  Same generic 401 for bad user, bad
+  password, pre-setup, or disabled.
 end note
 
 == Authenticated request ==
 b -> api : GET /api/profiles/{id}/...\n(cookie sent automatically)
 api -> api : extract_token()\ncookie first, Bearer header fallback
-api -> db : token "tv" == user.token_version?\n(logout / password change bumps it → 401)
+api -> db : user exists and is not disabled?\ntoken "tv" == user.token_version?\n(logout / password change / role change /\ndisable bumps it → 401)
 note right of api
   Unsafe methods (POST/PUT/PATCH/DELETE)
   with a foreign Origin header are
@@ -47,6 +47,31 @@ end
 note over b, api
   Credentials never appear in a URL: the session is a cookie,
   share and setup tokens are stored only as hashes.
+end note
+
+== Managing accounts (admin only: Manage users, /users) ==
+actor "Admin" as adm
+participant "SES" as ses
+actor "New user" as nu
+adm -> api : POST /api/users  (name, username, email, role)\nrequire_admin · 20 per 5 min
+api -> db : create user with a RANDOM throwaway password\n(nobody ever sees or sets it), must_change_password = 1
+api -> db : store SHA-256 of a one-time token, expiry 72 h
+api -> ses : email the link  APP_URL/setup?token=...\n(APP_URL is configuration, never the Host header)
+alt email sent
+  api --> adm : status "Waiting for password"
+else not sent / admin chose no email
+  api --> adm : the raw link, shown once
+end
+nu -> api : POST /api/auth/setup (token, own password)
+api -> db : bcrypt hash; token cleared → "Active"
+adm -> api : PATCH /api/users/{id}  (edit, role, disable)
+note right of api
+  Refused: your own role or account, the last
+  active admin, a role change while the login
+  owns a child's profile. Role change or disable
+  bumps token_version: signed out at once.
+  Delete (typed username) is refused while
+  anything still points at the account.
 end note
 
 == Ending every session at once ==

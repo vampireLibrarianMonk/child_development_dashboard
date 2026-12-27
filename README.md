@@ -366,7 +366,22 @@ Each category has a linked **Earn While You Learn** bounty. The child claims a c
 | `child` | The child | View own profile, add notes, claim bounties, manage wishlist |
 | `readonly` | Grandparents, family | View assigned profiles only |
 
-Admins create other users via the API at `/docs` (Swagger UI) using POST `/api/auth/register`.
+### Managing users (admin)
+
+Admins manage accounts from **Manage users** in the dashboard header (`/users`):
+
+- **Add a user** with a name, username, email and role. Nobody, including the admin, ever types or sees a
+  password. The person gets a one-time link by email (valid 72 hours) and chooses their own. If you'd rather
+  not email, uncheck the box and the screen shows you the link once to pass on yourself.
+- **Status** on every row: Active, Waiting for password, Link expired, or Disabled.
+- **Resend invite** (emails a fresh link; the old one stops working) or **Get link** (shows it instead).
+- **Edit** the name, email and role. A role change signs that person out. A child login that owns a profile
+  can't change role until you unlink it; the same panel links and unlinks a child to a profile.
+- **Disable / Enable** turns a login off and ends its sessions at once. Nothing the person owns is touched.
+- **Delete** needs the username typed back, and is refused while anything still points at the account.
+- You can't disable, demote or delete yourself, and you can't leave the app with no active admin.
+
+The older route is still there: `POST /api/auth/register` (Swagger at `/docs`) and `provision_user.py`.
 
 ### Data Persistence
 
@@ -456,7 +471,8 @@ life_plan/
     │   ├── storage.py               # Local disk / S3 storage + presigned URLs
     │   ├── uploads/                 # User-uploaded event attachments (auto-created)
     │   └── routes/
-    │       ├── users.py             # Auth + user management
+    │       ├── users.py             # Auth, login, setup link, delete user
+    │       ├── manage_users.py      # Manager's screen API: list, add, edit, disable, re-invite
     │       ├── profiles.py          # Profile CRUD + milestone seeding + backup
     │       ├── pillars.py           # Pillar entry CRUD
     │       ├── economy.py           # Behavior, bounties (repeatable + decay), wishlist, earnings
@@ -497,6 +513,7 @@ life_plan/
                 ├── Login.jsx
                 ├── Dashboard.jsx
                 ├── Profile.jsx
+                ├── Users.jsx            # Manager's screen (admin only)
                 └── Economy.jsx
 ```
 

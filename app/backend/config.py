@@ -25,6 +25,12 @@ from functools import lru_cache
 DEPLOY_MODE = os.getenv("DEPLOY_MODE", "local").strip().lower()
 IS_AWS = DEPLOY_MODE == "aws"
 
+# Public address put in invitation emails. Fixed by configuration, never taken from the
+# request's Host header, so a forged header can't point an invitation at another site.
+APP_URL = os.getenv("APP_URL", "").strip().rstrip("/") or (
+    "https://life-planning.my-deployment.com" if IS_AWS else "http://localhost:8000"
+)
+
 # AWS-mode configuration (all via environment variables so nothing is hardcoded).
 AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 ADMIN_SECRET_ARN = os.getenv("ADMIN_SECRET_ARN", "")  # Secrets Manager ARN or name

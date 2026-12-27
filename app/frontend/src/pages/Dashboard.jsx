@@ -77,6 +77,7 @@ export default function Dashboard() {
               </span>
             )
           })()}
+          {isAdminUser && <Link to="/users" style={{ ...styles.logoutBtn, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Manage users</Link>}
           <button onClick={async () => { await logout(); window.location.reload() }} style={styles.logoutBtn}>Logout</button>
         </div>
       </header>

@@ -36,7 +36,7 @@ medium): `ImageMath` integer divide can crash on a crafted image. No fixed relea
 
 | # | Item | Decision needed | Notes |
 |---|---|---|---|
-| B1 | **Manager's Dashboard**: admin screen to list, invite, resend, disable users | Go / no-go | Specced (archive item 1). The admin-only delete route exists (PR #54) as the first piece. Today: `provision_user.py` and the API. |
+| B1 | **Manager's screen**: BUILT, in PR, not yet deployed | Merge, then deploy (east first) | `/users` and `/api/users`: list, add, edit, disable, resend, delete. See `deploy/SECURITY_REVIEW.md` §15. Still to do after deploy: try it once on the live site with a throwaway account, and check it in a real phone browser. |
 | B2 | **Lineage bounties** on the Heritage pillar (not a new pillar) | Approve the bounty set | Archive item 3. |
 | B3 | **Lesson-plan visibility**: child plus LLM evaluation instead of family-visible | Answer Q1 to Q5 | Archive item 10; current behaviour is deliberate. |
 | B4 | **Child Development open questions**: corpus sign-off, who edits objectives, print scope, worries on print | Patrick and Sara | Archive item 2. |
@@ -66,7 +66,7 @@ us-east-1 denied (`NEXT.md` section 2, option 1).
   hour (23 in the 24 hours to 2026-12-20 23:00 UTC). No data impact; noise only.
 - **3 old email messages stay "submitted"** (ids 1 to 3, all sent 2026-11-10, before the
   `eventType` fix). Their delivery events weren't applied then. Nobody has asked to correct them.
-- **Version**: `VERSION` says 0.7.1, from 2026-11-22; 46 PRs have merged since (#18 to #69), all
+- **Version**: `VERSION` says 0.7.1, from 2026-11-22; 51 PRs have merged since (#18 to #71, counted from the GitHub API on 2026-12-27), all
   unversioned. The ledger's history stops at PR #23. Cut 0.8.0, with a ledger entry, when convenient.
 - **Unexplained 2026-11-23 west crash** ("database disk image is malformed"). Likely a restore race
   that the follower design removed; every restore is now verified before serving.
