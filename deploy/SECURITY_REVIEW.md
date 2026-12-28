@@ -928,8 +928,9 @@ showed the child's full name as rendered text. No secret was among them.
 - **GitHub keeps every pull request's old commits** (`refs/pull/1..74/head`, read-only). A fresh mirror
   clone still found the old history there (about 2,250 matches), and each PR's "Files changed" page showed it.
   PR #10's description also named the child. The repository's 2 PR comments (both from GitGuardian) were clean.
-- A PR can't be deleted, so the owner chose to **delete and re-create the repository** (backlog A17). Every PR
-  is kept as a clean, reworded record in `pull_request/`.
+- A PR can't be deleted, so the owner **deleted the repository** and created `child_development_dashboard`
+  (2026-12-28), **private**, with only the clean history. Every PR is kept as a clean, reworded record in
+  `pull_request/`. The old repository's pages, PR refs and cached views went with it.
 - **New commits had brought details back.** Two later commits, a merge made on GitHub and the `v0.8.0` tag named
   the owner, because the local git identity and the GitHub account's commit email were unchanged. The local identity
   is now "Owner" with the noreply address, and the history was rewritten again (zero matches in every object, tag

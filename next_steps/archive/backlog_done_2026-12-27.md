@@ -32,3 +32,22 @@ full name once (an archived PR description). No secret. Options:
    the repo must stay public.
 
 **Closed 2026-12-27:** history rewritten and force-pushed. The new A17 is the GitHub Support request.
+
+## A17 (the delete-and-recreate plan, as it stood)
+
+### A17. Delete and re-create the GitHub repository (owner, in progress 2026-12-27)
+
+GitHub keeps every PR's old commits and pages, and they show personal details from before the rewrite. A PR can't
+be deleted, so the owner chose to **delete the repository and re-create it**, then push the clean history.
+Prepared: a verified backup (`~/lp_repo_backup_20261227.bundle`), the clean history (re-checked: zero matches in
+every object, tag and author field), and the settings to restore:
+- **Ruleset "Merge"** on `refs/heads/master`, active, no bypass: block deletion and force pushes; require the
+  status checks `gates`, `backend-tests`, `frontend` and `image-scan` (strict, from GitHub Actions); require a pull
+  request with 0 approvals; merge, squash and rebase allowed.
+- **Repo:** public, default branch `master`, MIT licence, issues, projects and wiki on. Reinstall the GitGuardian app.
+- **Lost by design:** PR numbers restart at #1, and the old PR pages and 2 bot comments go. Every PR is kept as a
+  clean record in `pull_request/`.
+- **Description** was stale (it said 6 pillars, 146 milestones); use the README's first line instead.
+Before the push, set the GitHub account to keep its email private, so web merges use the noreply address.
+
+**Done 2026-12-28:** new private repository `child_development_dashboard`.
