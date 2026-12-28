@@ -397,6 +397,7 @@ The app is responsive. On a phone, navigate to `http://<your-machine-ip>:8000` a
 life_plan/
 ├── README.md
 ├── SBOM.md                          # Software Bill of Materials
+├── pull_request/                   # A record of every pull request (#1 to #74)
 ├── docs/                            # Structured planning documents
 │   ├── 00_lifetime_development_dashboard.md
 │   ├── 00_integration_index.md
