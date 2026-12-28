@@ -52,20 +52,32 @@ Every live test used "no email". The screen's send path has run only against the
 add a throwaway account with an address you own and email on, confirm the message arrives, open the link, then
 delete the account. It sends real email, so it needs your go-ahead and an address.
 
-### A17. Personal details in the public repository (needs your decision)
+### A17. Delete and re-create the GitHub repository (owner, in progress 2026-12-27)
 
-Found in the 2026-12-27 audit (`deploy/SECURITY_REVIEW.md` §16). The repository is public and contains your
-email (8 files, 13 commits), your phone number (one archived file, 3 commits), the AWS account id, and the child's
-full name once (an archived PR description). No secret. Options:
-1. **Make the repository private.** One GitHub setting; nothing else changes. GitGuardian and Actions keep working.
-2. **Scrub the current files** (replace with placeholders). Easy, but history still has them.
-3. **Rewrite history** to remove them. Force-pushes `master` and breaks every clone and PR link. Only worth it if
-   the repo must stay public.
+GitHub keeps every PR's old commits and pages, and they show personal details from before the rewrite. A PR can't
+be deleted, so the owner chose to **delete the repository and re-create it**, then push the clean history.
+Prepared: a verified backup (`~/lp_repo_backup_20261227.bundle`), the clean history (re-checked: zero matches in
+every object, tag and author field), and the settings to restore:
+- **Ruleset "Merge"** on `refs/heads/master`, active, no bypass: block deletion and force pushes; require the
+  status checks `gates`, `backend-tests`, `frontend` and `image-scan` (strict, from GitHub Actions); require a pull
+  request with 0 approvals; merge, squash and rebase allowed.
+- **Repo:** public, default branch `master`, MIT licence, issues, projects and wiki on. Reinstall the GitGuardian app.
+- **Lost by design:** PR numbers restart at #1, and the old PR pages and 2 bot comments go. Every PR is kept as a
+  clean record in `pull_request/`.
+- **Description** was stale (it said 6 pillars, 146 milestones); use the README's first line instead.
+Before the push, set the GitHub account to keep its email private, so web merges use the noreply address.
 
 ### A18. Protect the operator account (owner action)
 
 `house-user` has **no MFA** and its one access key dates from 2026-01-13. Add MFA, rotate the key (create the new
 one, switch `~/.aws/credentials`, check, delete the old), and delete `~/Downloads/aws-secrets-backup-20261202/`.
+
+### A19. Stop local imports from claiming the production write fence
+
+`writefence` and `writerowner` contact S3 whenever `DB_REPLICA_BUCKET` / `WRITER_RECORD_BUCKET` are set, even with
+`DEPLOY_MODE=local`. With `.arn-env` loaded, importing the app wrote a fence claim to production's DB bucket
+(2026-12-27, harmless, `SECURITY_REVIEW.md` §16). Guard both with `IS_AWS`, add a test, and check the entrypoint
+still claims in AWS.
 
 ## B. Needs an owner decision first
 
