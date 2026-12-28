@@ -2,7 +2,7 @@
 
 **Kiro engineering reference — v6 (adds recipient classifications/groups, Bedrock-assisted email templates, and targeted adversarial gates)**
 **Date:** 2026-11-08
-**Repository:** https://github.com/vampireLibrarianMonk/life_planning
+**Repository:** https://github.com/vampireLibrarianMonk/child_development_dashboard
 **Branch reviewed:** public `master` (read-only inspection on 2026-11-08; no commit SHA frozen)
 **Status:** **Specification and read-only public-source review only. No code edits, AWS deployment changes, Bedrock model access, provider activation, or passing integration tests are claimed.**
 
@@ -70,14 +70,14 @@ Selected Child Profile → Child Development
 
 **Source URLs:**
 
-- [`main.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/life_planning/master/app/backend/main.py)
-- [`events.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/life_planning/master/app/backend/routes/events.py)
-- [`storage.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/life_planning/master/app/backend/storage.py)
-- [`child_development.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/life_planning/master/app/backend/routes/child_development.py)
-- [`database.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/life_planning/master/app/backend/database.py)
-- [`auth.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/life_planning/master/app/backend/auth.py)
-- [`requirements.txt`](https://raw.githubusercontent.com/vampireLibrarianMonk/life_planning/master/app/backend/requirements.txt)
-- [`models.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/life_planning/master/app/backend/models.py)
+- [`main.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/child_development_dashboard/master/app/backend/main.py)
+- [`events.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/child_development_dashboard/master/app/backend/routes/events.py)
+- [`storage.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/child_development_dashboard/master/app/backend/storage.py)
+- [`child_development.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/child_development_dashboard/master/app/backend/routes/child_development.py)
+- [`database.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/child_development_dashboard/master/app/backend/database.py)
+- [`auth.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/child_development_dashboard/master/app/backend/auth.py)
+- [`requirements.txt`](https://raw.githubusercontent.com/vampireLibrarianMonk/child_development_dashboard/master/app/backend/requirements.txt)
+- [`models.py`](https://raw.githubusercontent.com/vampireLibrarianMonk/child_development_dashboard/master/app/backend/models.py)
 
 **Not verified:** live AWS account state; actual App Runner environment variables; whether the production DB is external or local; SES identity/sandbox status; sender registration; IAM permissions; installed DNS/MX records; S3 lifecycle, KMS, region failover; carrier spend; end-to-end UI. Kiro must inspect deployment files and request authorized access where needed. No actual child files should be downloaded or used in testing.
 
@@ -522,7 +522,7 @@ Use a synthetic test corpus covering contradictory observations, false diagnoses
 
 ## 14. Primary source references (consult live docs before deployment)
 
-- Repo: https://github.com/vampireLibrarianMonk/life_planning
+- Repo: https://github.com/vampireLibrarianMonk/child_development_dashboard
 - AWS Bedrock Converse/structured output: https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html and https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html
 - Bedrock Prompt management/versioning: https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html and https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html
 - Bedrock Guardrails/PII limitations: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-converse-api.html and https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html

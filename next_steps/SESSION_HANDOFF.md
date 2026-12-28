@@ -23,14 +23,16 @@ documents, then `next_steps/archive/`.
   about 20 s). A fresh clone needs `pre-commit install`. Deleting a remote branch runs no checks.
   All tools: `TOOLS.md`.
 - Build and test locally, push a branch, and give the owner a **pre-filled
-  compare URL** (`https://github.com/vampireLibrarianMonk/life_planning/compare/master...<branch>?quick_pull=1&title=…&body=…`,
+  compare URL** (`https://github.com/vampireLibrarianMonk/child_development_dashboard/compare/master...<branch>?quick_pull=1&title=…&body=…`,
   URL-encoded). Also commit the description as `next_steps/<name>_pr.md` with
   `## TITLE` and `## DESCRIPTION`. **The owner merges in the web UI; you can't**
   (SSH push only, no `gh`, no token). After "merged": sync master, delete the
   merged branch, then deploy if the change touches the image.
 - `master` requires 4 green checks: `gates`, `backend-tests`, `frontend`,
-  `image-scan`. Read them with the public API:
-  `https://api.github.com/repos/vampireLibrarianMonk/life_planning/commits/<sha>/check-runs`.
+  `image-scan`.
+- **The repository is `child_development_dashboard` and private** (since 2026-12-28; the old public
+  `life_planning` was deleted, backlog A17). The anonymous GitHub API returns 404 for it, so you can't read
+  CI results or PR state from here; ask the owner, or have them add a read-only token. Pushing works over SSH.
 - Ask before: production role or traffic changes, new AWS resources, live
   security-control changes, anything destructive, sending real email. "Proceed"
   authorises the step you just described, nothing more.

@@ -52,20 +52,18 @@ Every live test used "no email". The screen's send path has run only against the
 add a throwaway account with an address you own and email on, confirm the message arrives, open the link, then
 delete the account. It sends real email, so it needs your go-ahead and an address.
 
-### A17. Delete and re-create the GitHub repository (owner, in progress 2026-12-27)
+### A17. Finish setting up the new repository (owner)
 
-GitHub keeps every PR's old commits and pages, and they show personal details from before the rewrite. A PR can't
-be deleted, so the owner chose to **delete the repository and re-create it**, then push the clean history.
-Prepared: a verified backup (`~/lp_repo_backup_20261227.bundle`), the clean history (re-checked: zero matches in
-every object, tag and author field), and the settings to restore:
-- **Ruleset "Merge"** on `refs/heads/master`, active, no bypass: block deletion and force pushes; require the
-  status checks `gates`, `backend-tests`, `frontend` and `image-scan` (strict, from GitHub Actions); require a pull
-  request with 0 approvals; merge, squash and rebase allowed.
-- **Repo:** public, default branch `master`, MIT licence, issues, projects and wiki on. Reinstall the GitGuardian app.
-- **Lost by design:** PR numbers restart at #1, and the old PR pages and 2 bot comments go. Every PR is kept as a
-  clean record in `pull_request/`.
-- **Description** was stale (it said 6 pillars, 146 milestones); use the README's first line instead.
-Before the push, set the GitHub account to keep its email private, so web merges use the noreply address.
+Done 2026-12-28: the public `life_planning` repository was deleted and `child_development_dashboard` created,
+**private**, and the clean history pushed (`master` and `v0.8.0`; zero matches in every object, tag and author field).
+Every old PR is kept as a clean record in `pull_request/`. Still to do, on GitHub:
+- **Ruleset "Merge"** on `master`, no bypass: block deletion and force pushes; require the status checks `gates`,
+  `backend-tests`, `frontend` and `image-scan` (strict, from GitHub Actions); require a pull request with 0
+  approvals. The checks only appear for selection after CI has run once.
+- **Reinstall GitGuardian** for this repository.
+- **Keep the account email private** (Settings → Emails), or web merges add the personal email back.
+- **GitHub Actions on a private repo** uses the account's free minutes (2,000 a month on the free plan). One CI run
+  is about 5 minutes across the four jobs.
 
 ### A18. Protect the operator account (owner action)
 
