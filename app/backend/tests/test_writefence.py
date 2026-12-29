@@ -305,6 +305,7 @@ def test_background_refresher_keeps_running(monkeypatch):
 def test_adopting_the_entrypoint_claim_starts_the_refresher(monkeypatch, tmp_path):
     fake = FakeS3()
     wf, _ = _fresh_fence(fake)
+    monkeypatch.setenv("DEPLOY_MODE", "aws")  # only a real AWS deployment claims (A19)
     monkeypatch.setenv("DB_REPLICA_BUCKET", "b")
     monkeypatch.setenv("LITESTREAM_REPLICA_PATH", "p")
     monkeypatch.delenv("DB_ROLE", raising=False)

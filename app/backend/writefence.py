@@ -224,6 +224,10 @@ def _target() -> tuple[str, str, str | None] | None:
     bucket = os.getenv("DB_REPLICA_BUCKET", "").strip()
     if dbrole.is_standby() or not bucket or os.getenv("WRITE_FENCE", "1") == "0":
         return None
+    # Only a real AWS deployment claims. Without this, importing the app on a laptop with `.arn-env`
+    # loaded claimed a generation in production's DB bucket (2026-12-27, backlog A19).
+    if os.getenv("DEPLOY_MODE", "local").strip().lower() != "aws":
+        return None
     prefix = os.getenv("LITESTREAM_REPLICA_PATH", "").strip() or "life_plan.db"
     region = (
         os.getenv("LITESTREAM_REPLICA_REGION", "").strip()

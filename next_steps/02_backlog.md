@@ -55,13 +55,6 @@ Every old PR is kept as a clean record in `pull_request/`. Still to do, on GitHu
 `house-user` has **no MFA** and its one access key dates from 2026-01-13. Add MFA, rotate the key (create the new
 one, switch `~/.aws/credentials`, check, delete the old), and delete `~/Downloads/aws-secrets-backup-20261202/`.
 
-### A19. Stop local imports from claiming the production write fence
-
-`writefence` and `writerowner` contact S3 whenever `DB_REPLICA_BUCKET` / `WRITER_RECORD_BUCKET` are set, even with
-`DEPLOY_MODE=local`. With `.arn-env` loaded, importing the app wrote a fence claim to production's DB bucket
-(2026-12-27, harmless, `SECURITY_REVIEW.md` §16). Guard both with `IS_AWS`, add a test, and check the entrypoint
-still claims in AWS.
-
 ## B. Needs an owner decision first
 
 | # | Item | Decision needed | Notes |

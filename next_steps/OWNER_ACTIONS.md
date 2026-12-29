@@ -208,5 +208,6 @@ No commands: these need an answer from you. The questions are in `next_steps/02_
 
 ## Not here, because I can do them
 
-A12 (SQL-injection WAF rules), A13 (prove the RFI rule), A14 (Pillow fix, waiting on a release) and A19 (the local
-write-fence guard) are mine. Say "proceed" on any of them.
+A19 (the local write-fence guard) is done. A14 (the Pillow fix) waits on a Pillow release. A12 (SQL-injection WAF
+rules) and A13 (prove the RFI rule) are mine to do, but they change a live security setting, so each needs your
+go-ahead.
