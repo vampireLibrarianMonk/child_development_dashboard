@@ -997,5 +997,17 @@ has `--no-access-log`; the three public token endpoints are rate-limited.
 abuse of the public endpoint, regressions, missed URLs and test gaps. That found two gaps, both fixed: no rate
 limit on the public endpoints, and no proof the length check worked.
 
+**Proven on production, 2026-12-29** (image `20261229-035045`):
+- Made a real share link for the faux profile's photo and opened it the way a recipient's browser does, then made a
+  real invitation (no email) and used it to set a password. Both worked.
+- The WAF log recorded all four requests (`/s`, `/api/share/resolve`, `/setup`, `/api/auth/setup`), each with an
+  **empty query string**.
+- **Neither token appears anywhere in the logs.** Every event in the 30-minute window was downloaded and searched
+  for the two exact tokens: 476 WAF events and 23 app-log events, zero matches.
+- **Control, to show the search would have found a leak:** two old-style requests with a made-up value in the URL
+  (`/share/<value>`, `/setup?token=<value>`) were found in the WAF log by the same method, 2 of 2.
+- Afterwards the share link was revoked (then refused, 404), the used setup link was refused (400), the test user
+  and the faux profile were deleted, and the family's data matched the baseline exactly.
+
 **Not done:** the 14 old log lines stay until their 90-day expiry, and the old WAF lines likewise. They hold only
 dead tokens.
