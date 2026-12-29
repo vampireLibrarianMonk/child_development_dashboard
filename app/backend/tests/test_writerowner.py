@@ -416,6 +416,7 @@ def test_the_refresher_keeps_running_and_keeps_the_lease_fresh(wo, monkeypatch):
 
 def test_startup_starts_the_refresher_and_confirms_once(wo, monkeypatch, tmp_path):
     """start_if_writer is the only place that turns the guard on in production."""
+    monkeypatch.setenv("DEPLOY_MODE", "aws")  # only a real AWS deployment guards (A19)
     s3 = FakeS3()
     st = store(wo, s3)
     wo.set_owner(st, "E", *BOOT)

@@ -85,8 +85,11 @@ def my_id() -> str:
 
 
 def configured() -> bool:
+    # Only a real AWS deployment guards writes with the owner record; a local import with `.arn-env`
+    # loaded must never read or act on production's record (backlog A19).
     return (
-        bool(os.getenv("WRITER_RECORD_BUCKET", "").strip())
+        os.getenv("DEPLOY_MODE", "local").strip().lower() == "aws"
+        and bool(os.getenv("WRITER_RECORD_BUCKET", "").strip())
         and os.getenv("WRITER_OWNER", "1") != "0"
     )
 

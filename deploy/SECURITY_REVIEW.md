@@ -968,9 +968,10 @@ To count the app's routes I imported `main` on the operator's machine with `.arn
   delete marker and the 60-day noncurrent lifecycle removes it.
 - **Why it could happen:** `writefence` and `writerowner` decide to contact S3 from environment variables
   alone, not from `DEPLOY_MODE`. Any local import with `.arn-env` loaded behaves like a production writer.
-- **Rule from now on:** never import the app with `.arn-env` in the environment. Run local code with
-  `env -u DB_REPLICA_BUCKET -u WRITER_RECORD_BUCKET WRITE_FENCE=0`, or in a shell that never sourced it.
-  A code guard (skip both claims unless `DEPLOY_MODE=aws`) is backlog A19.
+- **Fixed 2026-12-29 (A19).** The write fence and the owner record now act only when `DEPLOY_MODE=aws`, which
+  both App Runner services set. A local import with `.arn-env` loaded no longer touches production's S3.
+  `tests/test_no_local_fence_claim.py` (9 tests) covers it, and both guards were mutation-checked: removing them
+  makes 6 and 5 of those tests fail.
 
 ---
 

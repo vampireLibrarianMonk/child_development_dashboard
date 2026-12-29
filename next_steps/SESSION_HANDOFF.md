@@ -44,8 +44,8 @@ documents, then `next_steps/archive/`.
   throwaway profile (`deploy/drill/drill.py setup`) and tear it down.
 - **Keep contacts id 1 "Prod live test" and id 3 "Family Contact".**
 - Copies of real data only in `mktemp -d` with `umask 077`; delete them after.
-- **Never import the app with `.arn-env` loaded.** The write fence would claim in production's DB bucket
-  (it happened once, 2026-12-27). Use `env -u DB_REPLICA_BUCKET -u WRITER_RECORD_BUCKET WRITE_FENCE=0`.
+- **Importing the app locally is safe again** (since 2026-12-29, A19): the write fence and owner record only act
+  when `DEPLOY_MODE=aws`. Keep `DEPLOY_MODE=local` for local runs, as the tests do.
 - **History was rewritten 2026-12-27** to remove personal details. Any old clone must be re-cloned.
   The git identity on this machine is "Owner" with the GitHub noreply address; keep it. Every PR up to #75
   has a clean record in `pull_request/`.
@@ -110,8 +110,8 @@ go-ahead.
 
 0. **Owner-only items have exact commands** in `next_steps/OWNER_ACTIONS.md` (GitHub email setting, MFA and
    key rotation for `house-user`, deleting local secret files, SMS registration, decisions).
-1. **Owner actions from the 0.8.0 audit** (`SECURITY_REVIEW.md` §16): A15 is done (§17), A16 is done (§15), A17 delete and re-create the GitHub repository (prepared; the owner
-   deletes it, then the clean history is pushed), A18 MFA and key rotation for `house-user`. A19 is a small code guard.
+1. **Owner actions from the 0.8.0 audit** (`SECURITY_REVIEW.md` §16): A15, A16 and A19 are done. A17 (GitHub email
+   setting) and A18 (MFA and key rotation for `house-user`) are the owner's, with commands in `OWNER_ACTIONS.md`.
 2. **Pillow advisory** (A14): remove its pip-audit exception once a fix is released.
 3. **Optional security follow-ups:** show the WAF's RFI rule firing (A13); add AWS's SQLi rule
    set (A12); a drill with the operator's IAM access to us-east-1 denied (C2, `NEXT.md`
