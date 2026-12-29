@@ -1020,3 +1020,54 @@ limit on the public endpoints, and no proof the length check worked.
 
 **Not done:** the 14 old log lines stay until their 90-day expiry, and the old WAF lines likewise. They hold only
 dead tokens.
+
+---
+
+## 18. SQL-injection rules added, RFI rule proven (A12, A13, 2026-12-29)
+
+### A12: AWS's SQL-injection rule set, scoped like the XSS and RFI rules
+
+The app's queries are parameterised (SQLAlchemy), so this is a second layer. **Added in both regions:**
+- `AWSSQLiRules` (priority 7): the managed `AWSManagedRulesSQLiRuleSet`, every rule set to COUNT, so it only labels.
+- `SQLiNotBody` (priority 8, **BLOCK**): any SQLi label from the query string, cookies, path or headers.
+- `SQLiBodyOutsideUploads` (priority 9, **BLOCK**): an SQLi label from the body, **except** on the upload paths. It
+  reuses the exact exemption list of `BodyRulesOutsideUploads` (§14), because photo and video bytes can look like SQL.
+- Capacity: 973 to 1,191 of 5,000 units. Cost: about $1 a month per region for the managed group.
+
+**Rollout,** as in §14: each region went COUNT, then a scoped COUNT, then BLOCK, east before west. The before-state,
+staged rule files, an apply script and a one-command rollback (`rollback.sh <region>`) are in
+`~/lp_waf_a12_20261229/` (mode 700). Before applying, AWS's capacity check validated every stage. It caught one
+invalid nesting, which was fixed by splitting the rule in two.
+
+**Checked at each stage** on a faux profile:
+- **Count stage:** the managed group labelled exactly the four attacks (two in the body, two in the query) and the
+  upload whose bytes contained SQL text, and nothing else.
+- **No false positives in real use:** zero real requests in either region got an SQLi label. A full guide run on
+  production made 171 requests (21 POST, 23 PATCH, 2 DELETE, 1 PUT, the rest GET) that create and change data in
+  every feature, and none was labelled.
+- **East, after BLOCK: 8 of 8 as intended.** Notes using the words select, drop, union, update and order were allowed,
+  as were an upload containing SQL text and the listings. Body `OR 1=1`, body `UNION SELECT`, query `OR 1=1` and query
+  `SLEEP(5)` were blocked with 403.
+- **West, after BLOCK** (a standby, where a pass-through shows as 401 or 503 from the app): query and body SQLi were
+  403, a normal note and an upload with SQL and RFI text passed, and health was 200.
+- A full guide run with blocking on passed 21 of 21. The family's data matched the baseline exactly.
+
+One thing learnt: a WAF change takes about a minute to reach every edge, so probes sent straight after an update can
+miss the new rule. West's first probes did; the check was repeated after waiting.
+
+### A13: the RFI rule is proven
+
+The RFI half of `BodyRulesOutsideUploads` was in place but unproven: four hostname-based bodies hadn't tripped it on
+2026-12-20. AWS's `GenericRFI_BODY` matches a **URL with an IPv4 address**. Five inert note bodies were sent to a faux
+profile:
+
+| Body | Result |
+|---|---|
+| `include=http://192.0.2.10/shell.txt` | **403**, by `BodyRulesOutsideUploads`, label `GenericRFI_Body` |
+| `http://203.0.113.7/x.php?cmd=id` | **403**, same |
+| `page=https://198.51.100.9/evil.inc` | **403**, same |
+| `url=http://10.0.0.1/a` | **403**, same |
+| `file=//192.0.2.44/share/payload.php` (no scheme) | 201: not an RFI match, as AWS documents |
+
+The same RFI text inside a gallery upload was **allowed**, labelled but exempt. That proves the upload exemption works
+too. West blocked the RFI body with 403 as well.
