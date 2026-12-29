@@ -20,7 +20,13 @@ function record(guide, step, ok, note = '') {
   fs.appendFileSync(RESULTS, JSON.stringify({ guide, step, ok, note, at: new Date().toISOString() }) + '\n')
 }
 
+// Against a real site, screens outside Avery's profile show real people (the Profiles list, Manage users).
+// Those steps are still checked, but no picture is kept. Set LP_GUIDE_PRIVATE=1 for any non-throwaway server.
+const PRIVATE = process.env.LP_GUIDE_PRIVATE === '1'
+const SHARED_SCREENS = new Set(['01-getting-started--2-dashboard', '07-manage-users--1-open-manage-users', '07-manage-users--2-add-form'])
+
 async function shot(page, guide, step) {
+  if (PRIVATE && SHARED_SCREENS.has(`${guide}--${step}`)) return null
   const file = path.join(SHOTS, `${guide}--${step}.png`)
   // Full page, so a step's subject is in the picture even when it's far down the screen.
   await page.screenshot({ path: file, fullPage: true })
@@ -90,6 +96,7 @@ test('02 milestones and pillars', async ({ page }) => {
     await page.getByRole('button', { name: /Life Skills/ }).first().click()
     await expect(page.getByRole('heading', { name: 'Life Skills' })).toBeVisible()
     await expect(page.getByRole('button', { name: '+ Milestone' })).toBeVisible()
+    await expect(page.getByText('AGES 0-2', { exact: false }).first()).toBeVisible() // the list has loaded
   })
   await step(page, g, '2-status-badges-by-age-band', async () => {
     await expect(page.getByText('AGES 0-2', { exact: false }).first()).toBeVisible()
@@ -125,10 +132,13 @@ test('04 gallery', async ({ page }) => {
   await step(page, g, '1-open-gallery', async () => {
     await page.getByRole('button', { name: /Gallery/ }).first().click()
     await expect(page.getByRole('heading', { name: 'Gallery' })).toBeVisible()
+    await expect(page.getByText('Loading…')).toHaveCount(0) // the grid has loaded
   })
   await step(page, g, '2-photo-listed', async () => {
-    // A photo shows as an image whose alt text is its note, or its file name.
-    await expect(page.getByRole('img', { name: /avery-park/ })).toBeVisible()
+    // A photo shows as an image whose alt text is its note, or its file name. Wait until it has drawn.
+    const img = page.getByRole('img', { name: /avery-park/ })
+    await expect(img).toBeVisible()
+    await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true)
   })
   await step(page, g, '3-add-media-control', async () => {
     await expect(page.getByText(/Add media/)).toBeVisible()
@@ -155,8 +165,10 @@ test('06 family economy', async ({ page }) => {
     // The Bounty Board card, under "Programs, Career & Economy" (not the "Family Economy" pillar).
     await page.getByRole('button', { name: /Bounty Board/ }).first().click()
     await expect(page.getByRole('heading', { name: /Bounties/ })).toBeVisible()
+    await expect(page.getByText('CURRENT ELIGIBILITY', { exact: false })).toBeVisible() // the scores have loaded
   })
   await step(page, g, '2-sections-present', async () => {
+    await expect(page.getByText('Fed the cat without a reminder', { exact: false })).toBeVisible() // the log has loaded
     for (const h of [/Behavior Log/, /Bounties/, /Fund Tracker/, /Wishlist/]) await expect(page.getByRole('heading', { name: h })).toBeVisible()
   })
   await step(page, g, '3-sample-data-shown', async () => {
