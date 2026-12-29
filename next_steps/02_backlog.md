@@ -1,6 +1,7 @@
 # Backlog
 
 Open work only. Closed out 2026-12-20; updated 2026-12-26. Finished items are archived word for word:
+[`archive/backlog_done_2026-12-29.md`](archive/backlog_done_2026-12-29.md) (2026-12-29),
 [`archive/backlog_done_2026-12-28.md`](archive/backlog_done_2026-12-28.md) (2026-12-28),
 [`archive/backlog_done_2026-12-27.md`](archive/backlog_done_2026-12-27.md) (2026-12-27),
 [`archive/backlog_done_2026-12-26.md`](archive/backlog_done_2026-12-26.md) (2026-12-26),
@@ -10,6 +11,8 @@ Open work only. Closed out 2026-12-20; updated 2026-12-26. Finished items are ar
 `deploy/SECURITY_REVIEW.md`. Each item says when its status was last checked.
 
 ## A. Ready, needs only the owner's go-ahead
+
+The items only the owner can do have exact commands in [`OWNER_ACTIONS.md`](OWNER_ACTIONS.md).
 
 ### A12. Add AWS's SQL-injection rule set to both WAFs (optional)
 
@@ -33,12 +36,6 @@ medium): `ImageMath` integer divide can crash on a crafted image. No fixed relea
 `Pillow==` in `app/backend/requirements.txt`, delete the `--ignore-vuln=GHSA-rr9w-vmjp-9cg9` line in
 `.pre-commit-config.yaml`, and confirm pip-audit passes. Check:
 `curl -s https://api.github.com/advisories/GHSA-rr9w-vmjp-9cg9` (`first_patched_version`).
-
-### A16. Send one real invitation through the Manager's screen (needs your go-ahead)
-
-Every live test used "no email". The screen's send path has run only against the console sender. To prove it,
-add a throwaway account with an address you own and email on, confirm the message arrives, open the link, then
-delete the account. It sends real email, so it needs your go-ahead and an address.
 
 ### A17. Finish setting up the new repository (owner)
 

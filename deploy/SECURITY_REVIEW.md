@@ -857,9 +857,17 @@ the same order as every release.
   `password` appeared 0 times; the log lines are only `user created`, `user updated` and `invitation reissued`
   with ids.
 
-**Not proven.** No real invitation email was sent: every live check used "no email" mode, because sending real
-mail needs the owner's go-ahead. The template and sender are the ones the CLI has used since 2026-10-21, but
-the new code path that calls them has only run against the console sender.
+**Real invitation proven, 2026-12-29** (backlog A16, with the owner's go-ahead). The Manager's screen API made a
+throwaway view-only account with email on, for an address the owner controls:
+- The app reported the invitation sent and returned **no link** to the admin, as designed when email succeeds.
+- **SES confirmed delivery:** 1 send, 1 delivery, 0 bounces, complaints or rejects. The address was not on the
+  suppression list beforehand.
+- The owner found the email. It showed the username and the view-only role and had no password in it. The link was in
+  the new fragment form (`/setup#token=…`, A15). The owner set a password through it and signed in to a read-only
+  view, and the server showed the account as **active**.
+- The account was then deleted. The user count and the child's data matched the baseline (9 users; 1 profile,
+  590 entries, 4 photos, 3 contacts).
+- The test address is in no file or commit.
 
 ### Found while testing live: setup tokens are stored in the WAF logs
 

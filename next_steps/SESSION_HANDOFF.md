@@ -108,8 +108,9 @@ The failover, upload, delete and security work is **finished** (2026-12-14 to 12
 out on 2026-12-20; `next_steps/02_backlog.md` holds only open work. Each item needs the owner's
 go-ahead.
 
-1. **Owner actions from the 0.8.0 audit** (`SECURITY_REVIEW.md` §16): A15 is done (§17), A16 one real
-   invitation email, A17 delete and re-create the GitHub repository (prepared; the owner
+0. **Owner-only items have exact commands** in `next_steps/OWNER_ACTIONS.md` (GitHub email setting, MFA and
+   key rotation for `house-user`, deleting local secret files, SMS registration, decisions).
+1. **Owner actions from the 0.8.0 audit** (`SECURITY_REVIEW.md` §16): A15 is done (§17), A16 is done (§15), A17 delete and re-create the GitHub repository (prepared; the owner
    deletes it, then the clean history is pushed), A18 MFA and key rotation for `house-user`. A19 is a small code guard.
 2. **Pillow advisory** (A14): remove its pip-audit exception once a fix is released.
 3. **Optional security follow-ups:** show the WAF's RFI rule firing (A13); add AWS's SQLi rule
