@@ -12,6 +12,8 @@ Open work only. Closed out 2026-12-20; updated 2026-12-26. Finished items are ar
 
 ## A. Ready, needs only the owner's go-ahead
 
+The items only the owner can do have exact commands in [`OWNER_ACTIONS.md`](OWNER_ACTIONS.md).
+
 ### A12. Add AWS's SQL-injection rule set to both WAFs (optional)
 
 No SQLi rule set is attached in either region (checked 2026-12-20). The app's queries are

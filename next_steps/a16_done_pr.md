@@ -15,3 +15,15 @@ Docs only. This closes the last unproven part of the Manager's screen: the real 
   active.
 - **Cleanup:** the account is deleted. Users and the child's data match the baseline.
 - **Privacy:** the test address appears in no file or commit.
+
+## Also: `next_steps/OWNER_ACTIONS.md`
+
+This adds exact commands for every backlog item only the owner can do:
+- the GitHub email setting;
+- MFA and key rotation for `house-user`, with checks and a way back;
+- deleting the local secret and leftover files;
+- the SMS (A2P 10DLC) registration;
+- the decision-only items.
+
+Every AWS option was checked against the CLI's help, the read-only commands were run, and every block passes a
+bash syntax check. Nothing in it was executed against AWS.
