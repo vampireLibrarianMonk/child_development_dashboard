@@ -85,7 +85,7 @@ chains, no filler, no closing summary of the summary.
 | | us-east-1 | us-west-2 |
 |---|---|---|
 | Role | primary (writer) | standby (read-only follower of east) |
-| Image | `20261227-210744` (release 0.8.0), `sha256:159a07fdb83c…` | same |
+| Image | `20261229-161151`, `sha256:931aae8ea7e0…` | same |
 | Replica path | `life_plan.db-reconciled-20261220-012940` | follows the same path |
 | Write fence | generation 3 (after the 2026-12-20 restart) | not used |
 | Owner record | **E, version 18** (`writer-owner/owner.json`, west's DB bucket) | |
@@ -113,7 +113,7 @@ go-ahead.
 1. **Owner actions from the 0.8.0 audit** (`SECURITY_REVIEW.md` §16): A15, A16 and A19 are done. A17 (GitHub email
    setting) and A18 (MFA and key rotation for `house-user`) are the owner's, with commands in `OWNER_ACTIONS.md`.
 2. **Pillow advisory** (A14): remove its pip-audit exception once a fix is released.
-3. **Optional security follow-ups:** show the WAF's RFI rule firing (A13); add AWS's SQLi rule
+3. **Done 2026-12-29:** the SQLi WAF rules (A12) and the RFI proof (A13), `SECURITY_REVIEW.md` §18. Was: show the WAF's RFI rule firing (A13); add AWS's SQLi rule
    set (A12); a drill with the operator's IAM access to us-east-1 denied (C2, `NEXT.md`
    section 2), the nearest substitute for the untestable S17.
 4. **Feature work waiting on owner decisions:** backlog section B (lineage

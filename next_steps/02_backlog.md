@@ -14,20 +14,6 @@ Open work only. Closed out 2026-12-20; updated 2026-12-26. Finished items are ar
 
 The items only the owner can do have exact commands in [`OWNER_ACTIONS.md`](OWNER_ACTIONS.md).
 
-### A12. Add AWS's SQL-injection rule set to both WAFs (optional)
-
-No SQLi rule set is attached in either region (checked 2026-12-20). The app's queries are
-parameterised through SQLAlchemy, which is the main guard. `AWSManagedRulesSQLiRuleSet` (200 of
-5,000 capacity units) would add a second layer. Apply it the way A2 was: count first, scope the
-same exemptions, then block. `SECURITY_REVIEW.md` section 14.
-
-### A13. Show the WAF's RFI rule firing (optional)
-
-The scoped body rule blocks both XSS and RFI matches outside the upload routes. XSS is proven
-blocking in both regions; none of four RFI-style test bodies tripped `GenericRFI_BODY`
-(2026-12-20), so the RFI half is in place but unproven. Find a body AWS's rule matches, then
-confirm a 403. `SECURITY_REVIEW.md` section 14.
-
 ### A14. Remove the Pillow advisory exception once Pillow ships a fix
 
 pip-audit's reviewed exceptions include **pillow GHSA-rr9w-vmjp-9cg9** (published 2026-12-22,
