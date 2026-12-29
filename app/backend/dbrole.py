@@ -44,6 +44,7 @@ STANDBY_ALLOWED_WRITE_PATHS = frozenset(
     {
         "/api/auth/login",  # issues a cookie; no database write
         "/api/auth/logout",  # clears the cookie; revocation is skipped on a standby
+        "/api/share/resolve",  # a lookup; the access counter is skipped on a standby
     }
 )
 

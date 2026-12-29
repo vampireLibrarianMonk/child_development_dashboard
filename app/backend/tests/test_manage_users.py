@@ -161,7 +161,7 @@ def test_create_emails_a_link_and_returns_no_secret(ctx):
     assert res.user.status == "awaiting_setup" and res.user.role.value == "readonly"
     sent = ctx["notify"].get_email_sender().sent
     assert len(sent) == 1 and sent[0]["to"] == "jane@example.com"
-    assert "/setup?token=" in sent[0]["body"] and "aunt.jane" in sent[0]["body"]
+    assert "/setup#token=" in sent[0]["body"] and "aunt.jane" in sent[0]["body"]
     assert "password:" not in sent[0]["body"].lower()
 
 
@@ -177,7 +177,7 @@ def test_the_emailed_link_sets_a_password(ctx):
     new_pw = secrets.token_urlsafe(16)
     _create(ctx)
     body = ctx["notify"].get_email_sender().sent[0]["body"]
-    token = body.split("/setup?token=")[1].split()[0]
+    token = body.split("/setup#token=")[1].split()[0]
     out = ctx["users"].complete_setup(
         ctx["schemas"].SetPasswordRequest(token=token, new_password=new_pw), db=ctx["db"]
     )
@@ -194,7 +194,7 @@ def test_no_email_mode_hands_back_the_link(ctx):
     assert (
         res.invite_sent is False
         and res.setup_link.startswith("http")
-        and "/setup?token=" in res.setup_link
+        and "/setup#token=" in res.setup_link
     )
     assert ctx["notify"].get_email_sender().sent == []
 
@@ -363,10 +363,10 @@ def test_enable_restores_access_and_data_is_untouched(ctx):
 def test_resend_replaces_the_old_link(ctx):
     new_pw = secrets.token_urlsafe(16)
     _create(ctx)
-    old = ctx["notify"].get_email_sender().sent[0]["body"].split("/setup?token=")[1].split()[0]
+    old = ctx["notify"].get_email_sender().sent[0]["body"].split("/setup#token=")[1].split()[0]
     user = ctx["db"].query(ctx["models"].User).filter_by(username="aunt.jane").one()
     ctx["mu"].resend_invite(user.id, None, db=ctx["db"], admin=ctx["admin"])
-    new = ctx["notify"].get_email_sender().sent[1]["body"].split("/setup?token=")[1].split()[0]
+    new = ctx["notify"].get_email_sender().sent[1]["body"].split("/setup#token=")[1].split()[0]
     assert new != old
     bad = ctx["schemas"].SetPasswordRequest(token=old, new_password=new_pw)
     assert (

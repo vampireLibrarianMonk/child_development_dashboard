@@ -665,7 +665,7 @@ def send_draft(
         )
         db.add(grant)
         db.flush()
-        share_links[p["media_id"]] = f"{base}/share/{raw}"
+        share_links[p["media_id"]] = f"{base}/s#{raw}"  # fragment: never sent to a server (A15)
 
     text, html_body = _render_final(d, plan, share_links, "Family")
     snapshot = content_snapshot(d.subject or "", text, html_body, plan, share_links, d.template_key)

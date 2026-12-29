@@ -1,3 +1,6 @@
+> **Retired 2026-12-28.** Replaced by the guide walkthrough (`app/frontend/tests/guides.spec.js`, see
+> [`../REVIEW.md`](../REVIEW.md)). The spec it describes, `cd_walkthrough.spec.js`, still runs as a test.
+
 # Playwright Guide — Child Development Screen-Capture Walkthrough
 
 How to run the automated screen-capture walkthrough of the Child Development

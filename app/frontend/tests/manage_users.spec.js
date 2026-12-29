@@ -38,7 +38,7 @@ test.describe.serial("Manager's screen", () => {
     const link = page.getByLabel('One-time setup link')
     await expect(link).toBeVisible()
     setupLink = await link.inputValue()
-    expect(setupLink).toContain('/setup?token=')
+    expect(setupLink).toContain('/setup#token=')
     const row = page.getByTestId(`user-${USER}`)
     await expect(row).toContainText('Waiting for password')
     await expect(row).toContainText('Family (view only)')
@@ -78,7 +78,7 @@ test.describe.serial("Manager's screen", () => {
     const page = await ctx.newPage()
     // The link carries the server's configured APP_URL; a test server listens elsewhere, so use only its path.
     const u = new URL(setupLink)
-    await page.goto(u.pathname + u.search)
+    await page.goto(u.pathname + u.hash)
     await page.getByLabel('New password', { exact: true }).fill(PASS)
     await page.getByLabel(/Confirm/).fill(PASS)
     await page.getByRole('button', { name: /set password|save|continue/i }).click()

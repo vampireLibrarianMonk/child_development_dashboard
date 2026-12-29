@@ -16,7 +16,7 @@ Automated browser testing for the Life Plan Tracker frontend using
   Development section (dashboard, age-group cards incl. 30mo, the 24mo detail with
   the bulleted legend and CDC items, and the 36/48/60mo views with the
   instruction-following + danger-awareness items). Full guide:
-  `docs/playwright_cd_walkthrough.md`.
+  `docs/guides/retired/playwright_cd_walkthrough.md` (retired; see `tests/guides.spec.js`).
 - **`tests/development_goals_pdf.spec.js`** — renders the Child Development
   stage sheet through Chromium's actual PDF pipeline and verifies the
   time-and-child filename, print-only header and legend, hidden controls, PDF

@@ -17,6 +17,7 @@ import secrets
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 import dbrole
@@ -36,6 +37,7 @@ from models import (
 )
 from notify import SenderNotProvisionedError, sender_for
 from notify import _redact as _redact_dest
+from ratelimit import rate_limit
 from schemas import (
     ContactCreate,
     ContactGroupCreate,
@@ -68,6 +70,7 @@ shares_router = APIRouter(
     dependencies=[Depends(require_profile_access)],
 )
 # Public (recipient) resolver — authorized at the resolver, not by a session.
+public_api_share_router = APIRouter(prefix="/api/share", tags=["contacts"])
 public_share_router = APIRouter(prefix="/share", tags=["contacts"])
 
 
@@ -513,7 +516,7 @@ def create_share(
     return ShareGrantResponse(
         id=grant.id,
         media_id=grant.media_id,
-        share_url=f"/share/{raw_token}",
+        share_url=f"/s#{raw_token}",  # fragment: never sent to a server (A15)
         expires_at=grant.expires_at,
         revoked_at=grant.revoked_at,
         access_count=grant.access_count,
@@ -537,7 +540,45 @@ def revoke_share(
         db.commit()
 
 
-@public_share_router.get("/{token}")
+def _share_target(token: str, db: Session) -> str | None:
+    """The short-lived media URL a share token grants, or None if it's invalid, expired or revoked."""
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    grant = db.query(MediaShareGrant).filter(MediaShareGrant.token_hash == token_hash).first()
+    if not grant or grant.revoked_at is not None or grant.expires_at < datetime.utcnow():
+        return None
+    media = (
+        db.query(ProfileMedia)
+        .filter(ProfileMedia.id == grant.media_id, ProfileMedia.deleted_at.is_(None))
+        .first()
+    )
+    if not media:
+        return None
+    if not dbrole.is_standby():
+        # Best-effort counter. A read-only standby still serves the link.
+        grant.access_count += 1
+        db.commit()
+    return get_storage().url_for(media.storage_key)
+
+
+class _ShareResolve(BaseModel):
+    token: str
+
+
+# 60 a minute per client: plenty for anyone opening links, and it caps guessing on a public endpoint.
+_SHARE_RL = Depends(rate_limit("share_resolve", 60, 60))
+
+
+@public_api_share_router.post("/resolve", dependencies=[_SHARE_RL])
+def resolve_share_post(req: _ShareResolve, db: Session = Depends(get_db)):
+    """Public resolver for new links (`/s#<token>`): the token arrives in the request BODY, which no log
+    records, and the answer is JSON for the page to follow. 404 for anything invalid (no oracle)."""
+    url = _share_target(req.token, db) if 0 < len(req.token) <= 200 else None
+    if url is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"url": url}
+
+
+@public_share_router.get("/{token}", dependencies=[_SHARE_RL])
 def resolve_share(token: str, db: Session = Depends(get_db)):
     """Public resolver for a share link. No session; the opaque token is the
     capability. Validates existence/expiry/revocation, then redirects to a
@@ -545,20 +586,9 @@ def resolve_share(token: str, db: Session = Depends(get_db)):
     logs the token."""
     from fastapi.responses import RedirectResponse
 
-    not_found = HTTPException(status_code=404, detail="Not found")
-    token_hash = hashlib.sha256(token.encode()).hexdigest()
-    grant = db.query(MediaShareGrant).filter(MediaShareGrant.token_hash == token_hash).first()
-    if not grant or grant.revoked_at is not None or grant.expires_at < datetime.utcnow():
-        raise not_found
-    media = (
-        db.query(ProfileMedia)
-        .filter(ProfileMedia.id == grant.media_id, ProfileMedia.deleted_at.is_(None))
-        .first()
-    )
-    if not media:
-        raise not_found
-    if not dbrole.is_standby():
-        # Best-effort counter. A read-only standby still serves the link.
-        grant.access_count += 1
-        db.commit()
-    return RedirectResponse(url=get_storage().url_for(media.storage_key), status_code=307)
+    # Kept so links already in recipients' inboxes still work (the path carries the token; new links
+    # use /s#<token> instead). Every link made before 2026-12-28 expires by 2027-01-04.
+    url = _share_target(token, db)
+    if url is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    return RedirectResponse(url=url, status_code=307)

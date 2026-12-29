@@ -1,14 +1,22 @@
 import { useState } from 'react'
 
 /**
- * Account setup page — reached via the one-time link emailed to a new user:
- *   /setup?token=<token>
- * The user chooses their own password; the token is validated server-side and
- * consumed. No password is ever transmitted to the user; they set it here.
+ * Account setup page, reached from the one-time link emailed to a new user:
+ *   /setup#token=<token>     (since 2026-12-28; the fragment never reaches a server or a log)
+ *   /setup?token=<token>     (older links, still accepted)
+ * The user chooses their own password; the token is checked on the server and used up.
  */
+function readSetupToken() {
+  const fromHash = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token')
+  const fromQuery = new URLSearchParams(window.location.search).get('token')
+  const token = fromHash || fromQuery || ''
+  // Take it out of the address bar, so it isn't kept in history or shown on screen.
+  if (token) window.history.replaceState(null, '', window.location.pathname)
+  return token
+}
+
 export default function Setup() {
-  const params = new URLSearchParams(window.location.search)
-  const token = params.get('token') || ''
+  const [token] = useState(readSetupToken)
 
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')

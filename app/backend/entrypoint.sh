@@ -34,7 +34,7 @@ esac
 
 if [ -z "$DB_REPLICA_BUCKET" ]; then
   echo "[entrypoint] no DB_REPLICA_BUCKET — running app directly (local mode, role=$ROLE)"
-  exec uvicorn main:app --host 0.0.0.0 --port 8000
+  exec uvicorn main:app --host 0.0.0.0 --port 8000 --no-access-log
 fi
 
 # Writer owner record (writerowner.py): before restoring ANYTHING, ask who owns
@@ -151,7 +151,7 @@ if [ "$ROLE" = "standby" ]; then
   # Run uvicorn as a child (not exec) so this script can watch the follower. If
   # the follower dies the standby would silently go stale, so stop the whole
   # container (non-zero exit) and let App Runner restart it.
-  uvicorn main:app --host 0.0.0.0 --port 8000 &
+  uvicorn main:app --host 0.0.0.0 --port 8000 --no-access-log &
   APP=$!
   trap 'kill -TERM "$FOLLOWER" "$APP" 2>/dev/null; wait; exit 0' TERM INT
   while kill -0 "$FOLLOWER" 2>/dev/null && kill -0 "$APP" 2>/dev/null; do sleep 2; done
@@ -166,4 +166,4 @@ fi
 
 echo "[entrypoint] starting app under litestream replication"
 exec litestream replicate -config /app/backend/litestream.yml \
-  -exec "uvicorn main:app --host 0.0.0.0 --port 8000"
+  -exec "uvicorn main:app --host 0.0.0.0 --port 8000 --no-access-log"

@@ -356,7 +356,8 @@ def test_send_happy_path_console_honest_status(ctx):
     assert len(snap["attachments"]) == 1
     assert snap["attachments"][0]["name"] == "blocks.jpg"
     assert len(snap["share_links"]) == 1
-    assert "/share/" in list(snap["share_links"].values())[0]
+    link = list(snap["share_links"].values())[0]
+    assert "/s#" in link and "/share/" not in link  # token in the fragment only (A15)
     assert "first-steps.mp4" in snap["text_body"]
     # Outbox job done; draft marked sent.
     job = db.query(ctx["models"].OutboxJob).filter_by(message_id=m["id"]).first()

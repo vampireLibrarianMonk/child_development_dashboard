@@ -22,6 +22,7 @@ from auth import (
 from config import IS_AWS
 from database import Base, get_db
 from models import Role, User
+from ratelimit import rate_limit
 from schemas import (
     ChangePasswordRequest,
     LoginRequest,
@@ -327,7 +328,7 @@ def issue_setup_token(
     }
 
 
-@router.post("/setup")
+@router.post("/setup", dependencies=[Depends(rate_limit("account_setup", 10, 300))])
 def complete_setup(req: SetPasswordRequest, db: Session = Depends(get_db)):
     """Public: validate a one-time setup token and set the user's password."""
     if len(req.new_password) < 8:
