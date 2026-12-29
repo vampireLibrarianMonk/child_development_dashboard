@@ -42,6 +42,8 @@ elif [ "$MODE" = "prod" ]; then
   unset SECRET; export LP_ADMIN_USER LP_ADMIN_PASS
   # Don't let the app tooling see production settings beyond what it needs.
   unset DB_REPLICA_BUCKET WRITER_RECORD_BUCKET LITESTREAM_REPLICA_PATH
+  # Screens that show other people (the Profiles list, Manage users) are checked but not photographed.
+  export LP_GUIDE_PRIVATE=1
 else
   echo "usage: $0 [local|prod]" >&2; exit 2
 fi

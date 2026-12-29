@@ -40,6 +40,25 @@ the guide to match the app, unless the app is broken, in which case fix the app 
 Every screenshot was opened and checked against its step. The faux profile was removed after each run, and a
 separate profile on the same server was left untouched.
 
-### Production
+### 2026-12-29, production (after the deploy of PR #2)
 
-Not run yet. The guides change the app (A15), so they're deployed only after this PR is merged.
+Deployed from merged `master` as image `20261229-035045` in both regions. Both healthy, owner record E v18, both
+health checks 6/6. The family's data was the same before and after: one profile, 590 entries, 4 photos,
+3 contacts, 9 users. Avery was created and removed by the script.
+
+**First run: 21 of 21 passed, and the screenshots were not acceptable.** Opening them found two problems the
+pass/fail result hid:
+
+| Found | What was wrong | Fixed |
+|---|---|---|
+| **Real people in the pictures** | The Profiles screen showed the real child's card, and Manage users showed every real account's name and email. The guide steps only looked for Avery, but a full-page picture captures everything. | Against a real site, those three screens are still checked but **never photographed** (`LP_GUIDE_PRIVATE=1`, set by `run_guides.sh prod`). The pictures were deleted, and none had entered the repo. |
+| **Half-loaded screens** | Three steps passed before their screen finished loading: the pillar list, the gallery image (blank grey) and the Bounty Board (empty). Locally the server answers instantly, so it never showed. | Each step now waits for the content it describes. |
+
+**Second run: 21 of 21 passed, 18 pictures kept** (the 3 private screens checked without a picture). Every kept
+picture was measured and none was blank. The pictures stayed on the operator's machine and were deleted after
+the check. The guide images in the repo come from the local run, which shows only Avery.
+
+**A15 checked on production:** the `/s` page serves; the resolver answers 404 for an unknown, oversized or
+cross-site token (the cross-site one 403) and works on the standby; the old `/share/` path still resolves; the
+removed archive query parameter no longer works. The container started by this deploy has written **no request
+lines** to the app log. The 904 lines from the last hour all came from the previous container, before it stopped.
