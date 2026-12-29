@@ -963,3 +963,39 @@ To count the app's routes I imported `main` on the operator's machine with `.arn
 - **Rule from now on:** never import the app with `.arn-env` in the environment. Run local code with
   `env -u DB_REPLICA_BUCKET -u WRITER_RECORD_BUCKET WRITE_FENCE=0`, or in a shell that never sourced it.
   A code guard (skip both claims unless `DEPLOY_MODE=aws`) is backlog A19.
+
+---
+
+## 17. Tokens kept out of URLs (A15, 2026-12-28)
+
+**The problem.** Two kinds of secret travelled in a URL a server sees, so they were written to logs:
+- **Setup links** (`/setup?token=`): in the WAF log, whose redaction covers three headers but not the query string.
+- **Share links** (`/share/<token>`): in the path, and in the app's own log, because uvicorn wrote a line per
+  request. Counted, not read: the east app log held 10 such lines in 90 days (6 setup, 4 share), the WAF log 4.
+  None was still usable: every invitation had expired or been used, and the last share links were from
+  2026-11-10 (7-day life).
+
+**Options considered.** Redacting the WAF query string is one setting, but it doesn't touch the app log or the
+share path, and it blinds every investigation. **Chosen: fix the cause.**
+- Setup and share links now carry the token after `#` (`/setup#token=`, `/s#<token>`). Browsers never send the
+  fragment, so it can't reach the WAF, the app or any proxy.
+- The share page posts the token in a request body to `POST /api/share/resolve`, which returns the short-lived
+  media URL as JSON. The page clears the token from the address bar first. With `Referrer-Policy: no-referrer`,
+  nothing reaches S3 either.
+- **uvicorn's access log is off** (`--no-access-log`); the WAF log already records every request.
+- The deprecated `?archive_token=` query parameter is removed (the app sends the header).
+- **Rate limits:** the share resolver and the old share path allow 60 a minute per client; account setup
+  allows 10 per 5 minutes.
+- Old links keep working: `/setup?token=` is still read, and `/share/<token>` still resolves.
+
+**Tests** (`tests/test_tokens_not_in_urls.py`, 15 tests, each guard mutation-checked): new links use the
+fragment; the resolver refuses unknown, expired, revoked and oversized tokens with 404; old links work; the
+resolver is public and allowed on the standby; the archive route takes only the header; every uvicorn command
+has `--no-access-log`; the three public token endpoints are rate-limited.
+
+**Review.** The review subagent declined the task, so I reviewed it myself against a checklist covering leakage,
+abuse of the public endpoint, regressions, missed URLs and test gaps. That found two gaps, both fixed: no rate
+limit on the public endpoints, and no proof the length check worked.
+
+**Not done:** the 14 old log lines stay until their 90-day expiry, and the old WAF lines likewise. They hold only
+dead tokens.

@@ -253,7 +253,7 @@ def test_share_token_is_hashed_not_stored_raw(ctx):
 
     m = _make_media(models, storage, db, a)
     grant = contacts.create_share(a, ShareGrantCreate(media_id=m.id), db=db, current_user=admin)
-    raw = grant.share_url.rsplit("/", 1)[-1]
+    raw = grant.share_url.split("#", 1)[1]
     row = db.query(models.MediaShareGrant).filter_by(id=grant.id).first()
     # DB stores only the sha256 of the token, never the token itself.
     assert row.token_hash == hashlib.sha256(raw.encode()).hexdigest()
@@ -266,7 +266,7 @@ def test_share01_expired_token_denied(ctx):
 
     m = _make_media(models, storage, db, a)
     grant = contacts.create_share(a, ShareGrantCreate(media_id=m.id), db=db, current_user=admin)
-    raw = grant.share_url.rsplit("/", 1)[-1]
+    raw = grant.share_url.split("#", 1)[1]
     # Force-expire it.
     row = db.query(models.MediaShareGrant).filter_by(id=grant.id).first()
     row.expires_at = datetime.utcnow() - timedelta(minutes=1)
@@ -282,7 +282,7 @@ def test_share02_revoked_token_denied(ctx):
 
     m = _make_media(models, storage, db, a)
     grant = contacts.create_share(a, ShareGrantCreate(media_id=m.id), db=db, current_user=admin)
-    raw = grant.share_url.rsplit("/", 1)[-1]
+    raw = grant.share_url.split("#", 1)[1]
     contacts.revoke_share(a, grant.id, db=db, _=admin)
     with pytest.raises(HTTPException) as e:
         contacts.resolve_share(raw, db=db)
@@ -295,7 +295,7 @@ def test_valid_share_resolves_and_counts(ctx):
 
     m = _make_media(models, storage, db, a)
     grant = contacts.create_share(a, ShareGrantCreate(media_id=m.id), db=db, current_user=admin)
-    raw = grant.share_url.rsplit("/", 1)[-1]
+    raw = grant.share_url.split("#", 1)[1]
     resp = contacts.resolve_share(raw, db=db)
     assert resp.status_code == 307  # redirect to a short-lived media URL
     row = db.query(models.MediaShareGrant).filter_by(id=grant.id).first()

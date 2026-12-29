@@ -149,7 +149,7 @@ def main():
         return 1
     raw_token = data["setup_token"]
     expires_at = data["expires_at"]
-    setup_url = f"{base.rstrip('/')}/setup?token={raw_token}"
+    setup_url = f"{base.rstrip('/')}/setup#token={raw_token}"  # fragment: never sent to a server
 
     # 4. Deliver.
     if args.no_email:

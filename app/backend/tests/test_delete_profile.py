@@ -124,11 +124,11 @@ def test_archive_delete_restore_roundtrip(ctx):
 
     # DELETE without a token must fail.
     with pytest.raises(HTTPException) as bad:
-        archive.delete_profile(profile_id=pid, archive_token="garbage", db=db, current_user=admin)
+        archive.delete_profile(profile_id=pid, x_archive_token="garbage", db=db, current_user=admin)
     assert bad.value.status_code == 403
 
     # DELETE with the token removes rows AND blobs.
-    archive.delete_profile(profile_id=pid, archive_token=token, db=db, current_user=admin)
+    archive.delete_profile(profile_id=pid, x_archive_token=token, db=db, current_user=admin)
     assert db.query(models.Profile).filter(models.Profile.id == pid).first() is None
     assert db.query(models.BountyLog).count() == 0
     assert storage.get_storage().read("avatar_x.png") is None
@@ -167,7 +167,9 @@ def test_delete_requires_matching_profile_token(ctx):
     # A token minted for a DIFFERENT profile must not authorize this delete.
     other_token = archive._mint_archive_token(pid + 999, admin.id)
     with pytest.raises(HTTPException) as exc:
-        archive.delete_profile(profile_id=pid, archive_token=other_token, db=db, current_user=admin)
+        archive.delete_profile(
+            profile_id=pid, x_archive_token=other_token, db=db, current_user=admin
+        )
     assert exc.value.status_code == 403
 
 
@@ -184,7 +186,7 @@ def test_archive_token_bound_to_acting_user(ctx):
     other.role = models.Role.admin
     other.id = 2
     with pytest.raises(HTTPException) as exc:
-        archive.delete_profile(profile_id=pid, archive_token=token, db=db, current_user=other)
+        archive.delete_profile(profile_id=pid, x_archive_token=token, db=db, current_user=other)
     assert exc.value.status_code == 403
 
 
@@ -295,7 +297,7 @@ def test_delete_profile_removes_media_contacts_and_messages(ctx):
 
     resp = archive.archive_profile(profile_id=pid, db=db, current_user=admin)
     archive.delete_profile(
-        profile_id=pid, archive_token=resp.headers["X-Archive-Token"], db=db, current_user=admin
+        profile_id=pid, x_archive_token=resp.headers["X-Archive-Token"], db=db, current_user=admin
     )
 
     def n(model, **kw):

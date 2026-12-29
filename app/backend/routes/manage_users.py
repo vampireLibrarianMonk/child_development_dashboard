@@ -108,7 +108,9 @@ def _issue_and_send(user: User, hours: int, send_email: bool, db: Session) -> In
     db.commit()
     db.refresh(user)
 
-    link = f"{APP_URL}/setup?token={raw}"
+    # The token goes after "#": a browser never sends the fragment to a server, so it can't reach
+    # the WAF log, the app's access log or any proxy (backlog A15).
+    link = f"{APP_URL}/setup#token={raw}"
     sent = False
     detail = None
     if send_email and user.email:

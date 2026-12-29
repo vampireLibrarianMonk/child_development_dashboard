@@ -221,6 +221,7 @@ app.include_router(contacts.router)
 app.include_router(contacts.groups_router)
 app.include_router(contacts.shares_router)
 app.include_router(contacts.public_share_router)
+app.include_router(contacts.public_api_share_router)
 app.include_router(email_center.router)
 app.include_router(email_events.router)
 

@@ -4,6 +4,7 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Profile from './pages/Profile'
 import Setup from './pages/Setup'
+import ShareView from './pages/ShareView'
 import Users from './pages/Users'
 import Demo from './pages/Demo'
 import RegionFailoverBanner from './components/RegionFailoverBanner'
@@ -20,7 +21,7 @@ export default function App() {
   useEffect(() => {
     let alive = true
     const path = window.location.pathname
-    if (path === '/setup' || path === '/demo') {
+    if (path === '/setup' || path === '/demo' || path === '/s') {
       setAuthed(false)
       return
     }
@@ -49,6 +50,11 @@ export default function App() {
         <Setup />
       </>
     )
+  }
+
+  // A shared photo or video, opened by someone with no account.
+  if (window.location.pathname === '/s') {
+    return <ShareView />
   }
 
   // The demo page is a public, no-login app demonstrator (fake data only).

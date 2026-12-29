@@ -28,6 +28,10 @@ EXEMPT_PATHS = {
     "/api/auth/setup",  # public: new user sets their own password via token
     "/api/auth/logout",  # any authenticated user may end their own session
     "/api/auth/change-password",  # any authenticated user may rotate their own password
+    # Share-link lookup (A15): a POST only so the token travels in the body, not the URL. It writes
+    # nothing a user controls (an access counter), needs no session, and is proven by
+    # tests/test_tokens_not_in_urls.py (invalid, expired and revoked tokens all get 404).
+    "/api/share/resolve",
     # Local-mode direct-upload receiver: cannot use the standard profile_id-path
     # guard (no profile_id in the path; it looks the key up to a pending media
     # row). It blocks readonly INLINE — proven by
